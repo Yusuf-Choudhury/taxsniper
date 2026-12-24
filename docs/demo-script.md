@@ -1,15 +1,16 @@
-# TaxSniper ForgeHacks demo script (≤ 2:45)
+# TaxSniper demo script — 15-second consumer reflex (≤ 2:45 full)
 
 **Live URL:** https://yusuf-choudhury.github.io/taxsniper/
 
 | Time | Beat | Action |
 |------|------|--------|
-| 0:00–0:20 | Hook | “UK side-income filers miss GOV.UK thresholds because chatbots invent tax math. TaxSniper is deterministic — every £ figure from a cited config.” |
-| 0:20–0:45 | Hero persona switcher | On the **TaxSniper Ledger**, click **£108k 60% Taper** — watch effective rate, tax strip, and volt **+£ flagged** badge update without scrolling. Flip **£88k VAT Cliff**, then back to **£56k Side-Income**. |
-| 0:45–1:05 | What-if pension trap | Scroll to **Workbench → Overview** → drag the **What-if pension & tax-trap simulator** slider at £108k persona; call out **~60% effective relief** copy, then **Apply to my position**. |
-| 1:05–1:30 | Bank CSV classifier | **Expense Classifier** tab → **Load realistic 8-row UK bank CSV** → summary bar (deductible / needs accountant / personal) and **Netflix → PERSONAL / EXCLUDE**, **Dubai → NEEDS ACCOUNTANT**. |
-| 1:30–1:50 | Evals & Safety | **73/73** pass badge, emerald **GOV.UK** citation chip, red-team gallery one-click. |
-| 1:50–2:10 | Share & pack | **Copy scenario link** + **Print / PDF Pack** — “Zero financial figures leave the browser.” |
-| 2:10–2:45 | Pricing + FAQ | **#pricing** founding ROI (£79/yr payback) + waitlist; **FAQ** privacy & deterministic math close. |
+| 0:00–0:15 | Hook | **“Your tax, sniped.”** — trust strip: live HMRC check count, GOV.UK cited, zero data leaves browser. |
+| 0:15–0:35 | Hero pills | Ledger toggles **£56k** → **£108k 60% Taper** → **£88k VAT** — rates and volt badge update instantly. |
+| 0:35–1:00 | Step 1 workbench | **What did you earn?** — show £56,000, tap **Try 8-row sample** (bank CSV parsed locally). |
+| 1:00–1:25 | Step 2 Sniped | Obsidian payoff card **“Up to £X you can keep”** + take-home / HMRC / effective rate. |
+| 1:25–1:50 | Moves | Pension slider **snipe £ off HMRC → Apply**; expense table tags (Netflix exclude, Dubai accountant). |
+| 1:50–2:05 | Step 3 | **Download Accountant Pack (PDF)** + copy link. |
+| 2:05–2:25 | Judges | **Under the hood →** modal: full Vitest suite, red-team gallery, architecture. |
+| 2:25–2:45 | Close | `#pricing` founding waitlist + FAQ privacy line. |
 
-**Backup if offline:** `npm run build && npm run preview` or `docker compose up` on port 8080.
+**Backup:** `npm run build && npm run preview`

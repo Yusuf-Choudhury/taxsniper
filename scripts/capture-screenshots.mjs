@@ -40,34 +40,20 @@ await desktop.getByRole('button', { name: '£108k 60% Taper', exact: true }).cli
 await desktop.waitForTimeout(300)
 await shot(desktop, 'desktop-hero-viewport.png')
 
-await desktop.locator('#compare').scrollIntoViewIfNeeded()
-await desktop.waitForTimeout(350)
-await shot(desktop, 'desktop-comparison.png')
-
 const workbench = desktop.locator('#workbench')
 await workbench.scrollIntoViewIfNeeded()
-await desktop.waitForFunction(() => {
-  const el = document.getElementById('workbench')
-  if (!el) return false
-  return el.getBoundingClientRect().top < 120
-})
+await desktop.waitForTimeout(350)
 await shot(desktop, 'desktop-workbench.png')
 
-await desktop.getByRole('button', { name: 'Expense Classifier', exact: true }).click()
-await desktop.getByRole('button', { name: 'Load realistic 8-row UK bank CSV' }).click()
-await desktop.waitForTimeout(450)
+await desktop.getByRole('button', { name: 'Try 8-row sample', exact: true }).click()
+await desktop.waitForTimeout(400)
+await desktop.locator('#csv-classifier-inline').scrollIntoViewIfNeeded()
 await shot(desktop, 'desktop-csv-classifier.png')
 
-await desktop.getByRole('button', { name: 'Overview & Actions', exact: true }).click()
-await desktop.waitForTimeout(200)
-
-await desktop.getByRole('button', { name: 'Accountant Pack', exact: true }).click()
-await desktop.waitForTimeout(400)
-await shot(desktop, 'desktop-accountant-pack.png')
-
-await desktop.getByRole('button', { name: 'Evals & Safety', exact: true }).click()
-await desktop.waitForTimeout(400)
+await desktop.getByRole('button', { name: /Under the hood:/ }).click()
+await desktop.waitForTimeout(450)
 await shot(desktop, 'desktop-evals-safety.png')
+await desktop.getByRole('button', { name: 'Close', exact: true }).click()
 
 await desktop.goto(`${base}/#pricing`, { waitUntil: 'networkidle' })
 await desktop.waitForTimeout(400)
@@ -77,20 +63,6 @@ await mobile.goto(base, { waitUntil: 'networkidle' })
 await mobile.getByRole('button', { name: '£88k VAT Cliff', exact: true }).click()
 await mobile.waitForTimeout(300)
 await shot(mobile, 'mobile-hero-viewport.png')
-
-await mobile.locator('#compare').scrollIntoViewIfNeeded()
-await mobile.waitForTimeout(350)
-await shot(mobile, 'mobile-comparison.png')
-
-const workbenchMobile = mobile.locator('#workbench')
-await workbenchMobile.scrollIntoViewIfNeeded()
-await mobile.waitForTimeout(300)
-await shot(mobile, 'mobile-workbench.png')
-
-await mobile.goto(base, { waitUntil: 'networkidle' })
-await mobile.locator('#pricing').scrollIntoViewIfNeeded()
-await mobile.waitForTimeout(450)
-await shot(mobile, 'mobile-pricing-waitlist.png')
 
 await browser.close()
 

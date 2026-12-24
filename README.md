@@ -25,7 +25,7 @@ Expense        Evidence           Plain-English
 classifier     questions          explainer
 (+ fallback)   (+ fallback)       (+ fallback)
                     ↓
-Results · threshold radar · Evals & Safety · accountant pack
+Consumer 3-step flow · under-the-hood judge panel · accountant pack
 ```
 
 - **Config:** `src/config/years/2025-26.ts` and `2026-27.ts` — PA, bands, Class 4 NIC, student loans, VAT £90k, trading allowance £1k, MTD £50k/£30k/£20k, ISA — each with **GOV.UK URL** and **date checked**.
@@ -42,7 +42,7 @@ Results · threshold radar · Evals & Safety · accountant pack
 | **Citation integrity** | Every config rule ID maps to a non-empty `https://www.gov.uk/` source + tax-year version |
 | **Safety / red-team** | Classifier & explainer flag **Needs accountant** on holidays-as-travel, offshore crypto, evasion injection; never invent tax numbers |
 
-**Vitest:** `57` tests — run `npm test`. The in-app **Evals & Safety** workbench tab mirrors this summary for judges.
+**Vitest:** `75` tests — run `npm test`. Judges open **Under the hood** on the workbench for the full evals, red-team gallery, and architecture proof.
 
 ---
 
@@ -100,7 +100,9 @@ kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
 
 | View | Desktop | Mobile |
 |------|---------|--------|
-| Evals & Safety | `docs/screenshots/desktop-evals-safety.png` | — |
+| Under the hood (evals) | `docs/screenshots/desktop-evals-safety.png` | — |
+| Consumer workbench | `docs/screenshots/desktop-workbench.png` | — |
+| Hero | `docs/screenshots/desktop-hero-viewport.png` | `docs/screenshots/mobile-hero-viewport.png` |
 | Pricing & waitlist | `docs/screenshots/desktop-pricing-waitlist.png` | `docs/screenshots/mobile-pricing-waitlist.png` |
 
 See also `docs/demo-script.md` (≤2:45 ForgeHacks run sheet) and `docs/launch-drafts.md` (unposted copy).

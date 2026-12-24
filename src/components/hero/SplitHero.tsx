@@ -1,5 +1,6 @@
 import type { AnalysisBundle } from '../../hooks/useTaxAnalysis'
 import type { TaxPositionInput } from '../../engine/types'
+import { TRUST_STRIP_COPY } from '../../evals/constants'
 import { HeroShowcase } from './HeroShowcase'
 
 interface SplitHeroProps {
@@ -23,23 +24,23 @@ export function SplitHero({
     <section className="bg-white border-b border-border">
       <div className="max-w-[1400px] mx-auto px-5 lg:px-8 pt-10 pb-12 lg:pt-12 lg:pb-14">
         <div className="max-w-3xl">
-          <h1 className="display text-[2.35rem] sm:text-[3.1rem] lg:text-[3.35rem] font-medium leading-[1.02] text-ink-deep">
-            Keep more of what you earn. Catch every relief before HMRC deadlines.
+          <h1 className="display text-[2.35rem] sm:text-[3.1rem] lg:text-[3.45rem] font-medium leading-[1.02] text-ink-deep">
+            Your tax, sniped.
           </h1>
           <p className="mt-4 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-            UK freelancers use TaxSniper to surface missed reliefs, threshold traps, and a
-            GOV.UK-cited Accountant Pack — deterministic math, zero LLM tax figures.
+            UK freelancers and side-income earners catch missed HMRC reliefs before deadlines —
+            deterministic math, GOV.UK citations, accountant-ready pack in minutes.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
             <button type="button" className="btn-volt" onClick={onLoadSample}>
-              Load sample (£56k)
+              Snipe my tax free
             </button>
             <button type="button" className="btn-secondary" onClick={onOpenWorkbench}>
-              Check my position
+              See how it works
             </button>
           </div>
-          <p className="mt-5 text-[12px] text-muted-soft tracking-tight">
-            57 golden evals · 100% GOV.UK citations · £0 hosting · no card required
+          <p className="mt-5 text-[12px] text-muted-soft tracking-tight leading-relaxed">
+            {TRUST_STRIP_COPY}
           </p>
         </div>
 

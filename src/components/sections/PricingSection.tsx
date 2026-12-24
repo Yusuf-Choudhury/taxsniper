@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { HMRC_CHECKS_PASSED } from '../../evals/constants'
 import { DISCLAIMER } from '../../utils/format'
 import { trackFunnelEvent } from '../../utils/funnel'
 import { submitWaitlist, type WaitlistSegment } from '../../utils/waitlist'
@@ -196,7 +197,7 @@ export function PricingSection() {
             <p className="text-[13px] leading-relaxed text-muted">{DISCLAIMER}</p>
             <p className="mt-3 text-xs text-muted-soft leading-relaxed">
               Payback framing is illustrative — reliefs depend on your position. Hosted at £0 on
-              GitHub Pages with 57 Vitest golden evals on every CI run.
+              GitHub Pages with {HMRC_CHECKS_PASSED} HMRC checks on every CI run.
             </p>
           </div>
         </div>

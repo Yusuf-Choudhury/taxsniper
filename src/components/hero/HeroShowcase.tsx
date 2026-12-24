@@ -7,6 +7,7 @@ import {
   flaggedOpportunityRange,
   taxBreakdownSlices,
 } from '../../utils/metrics'
+import { HMRC_CHECKS_PASSED } from '../../evals/constants'
 import { formatGBP, formatOpportunityRange } from '../../utils/format'
 
 const HERO_PERSONA_PILLS = [
@@ -102,7 +103,7 @@ function buildFloatCards(input: TaxPositionInput, analysis: AnalysisBundle): Flo
       title: `HMRC ${result.taxYear.label} Rules`,
       line: 'Deterministic engine',
       subline: 'GOV.UK cited',
-      pill: { label: '57 golden evals ✓', tone: 'emerald' },
+      pill: { label: `${HMRC_CHECKS_PASSED} HMRC checks ✓`, tone: 'emerald' },
       position: 'top-[6%] left-[2%]',
       delay: '0s',
     },

@@ -9,7 +9,6 @@ import { FaqSection } from './components/sections/FaqSection'
 import { PricingSection } from './components/sections/PricingSection'
 import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
-import type { WorkbenchTab } from './components/workbench/shared'
 import { cloneInput } from './utils/metrics'
 import type { TaxPositionInput } from './engine/types'
 import { useTaxAnalysis } from './hooks/useTaxAnalysis'
@@ -50,7 +49,7 @@ export default function App() {
   const [initial] = useState(resolveInitialState)
   const [activePersonaId, setActivePersonaId] = useState(initial.personaId)
   const [input, setInput] = useState<TaxPositionInput>(() => initial.input)
-  const [tab, setTab] = useState<WorkbenchTab>('overview')
+  const [underHoodOpen, setUnderHoodOpen] = useState(false)
   const analysis = useTaxAnalysis(input)
 
   const scrollWorkbench = useCallback(() => {
@@ -97,8 +96,8 @@ export default function App() {
         analysis={analysis}
         activePersonaId={activePersonaId}
         onPersonaChange={setActivePersonaId}
-        tab={tab}
-        onTabChange={setTab}
+        underHoodOpen={underHoodOpen}
+        onUnderHoodOpen={setUnderHoodOpen}
       />
       <PricingSection />
       <FaqSection />
