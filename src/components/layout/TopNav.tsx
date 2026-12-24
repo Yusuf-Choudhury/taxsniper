@@ -14,7 +14,7 @@ const links = [
 
 export function TopNav({ onTrySample, onCheckPosition }: TopNavProps) {
   return (
-    <header className="ramp-nav sticky top-0 z-50 no-print">
+    <header className="light-nav sticky top-0 z-50 no-print">
       <div className="max-w-[1400px] mx-auto px-5 lg:px-8 h-[3.75rem] flex items-center justify-between gap-4">
         <a href="#" className="flex items-center gap-2.5 shrink-0">
           <TaxSniperMark className="h-8 w-8" />
