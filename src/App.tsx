@@ -30,7 +30,7 @@ export default function App() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <AnnouncementBar onClick={scrollWorkbench} />
-      <TopNav onLaunchDemo={scrollWorkbench} />
+      <TopNav onTrySample={loadSample} onCheckPosition={scrollWorkbench} />
       <SplitHero
         input={input}
         analysis={analysis}
@@ -47,7 +47,7 @@ export default function App() {
         onTabChange={setTab}
       />
       <FoundingBand />
-      <footer className="bg-canvas border-t border-border py-8 text-center text-xs text-ink-subtle px-4">
+      <footer className="bg-stone border-t border-border py-8 text-center text-xs text-muted px-4">
         <p>{DISCLAIMER}</p>
         <p className="mt-2">{CONTACT_EMAIL}</p>
       </footer>

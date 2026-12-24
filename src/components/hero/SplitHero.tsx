@@ -9,13 +9,6 @@ interface SplitHeroProps {
   onOpenWorkbench: () => void
 }
 
-const proof = [
-  '13 boundary tests',
-  '0 LLM tax calculations',
-  'HMRC source URLs',
-  '£0 API key required',
-]
-
 export function SplitHero({
   input,
   analysis,
@@ -23,40 +16,30 @@ export function SplitHero({
   onOpenWorkbench,
 }: SplitHeroProps) {
   return (
-    <section className="bg-obsidian text-[#F4F6F5]">
-      <div className="max-w-[1400px] mx-auto px-5 lg:px-8 py-8 lg:py-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center min-h-[calc(900px-7.5rem)] max-h-[780px]">
-        <div className="lg:col-span-5">
-          <div className="inline-flex items-center rounded-full border border-obsidian-border bg-obsidian-elevated/80 px-3 py-1 text-[11px] font-medium tracking-wide text-[#9AADA3]">
-            UK 2025/26 &amp; 2026/27 · GOV.UK-CITED ENGINE
-          </div>
-          <h1 className="mt-5 text-[2.1rem] sm:text-[2.75rem] xl:text-[3.05rem] font-semibold tracking-[-0.045em] leading-[1.02] text-white max-w-[22rem] sm:max-w-lg">
-            Find the tax-efficiency actions your software missed.
+    <section className="bg-white border-b border-border">
+      <div className="max-w-[1400px] mx-auto px-5 lg:px-8 pt-10 pb-12 lg:pt-12 lg:pb-14">
+        <div className="max-w-3xl">
+          <h1 className="display text-[2.35rem] sm:text-[3.1rem] lg:text-[3.35rem] font-medium leading-[1.02] text-ink-deep">
+            Keep more of what you earn. Prove every pound.
           </h1>
-          <p className="mt-4 text-[15px] sm:text-base text-[#9AADA3] max-w-md leading-relaxed tracking-tight">
-            Deterministic UK tax rules + three narrow small-model modules + an
+          <p className="mt-4 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
+            Deterministic UK tax rules, three narrow small-model modules, and an
             accountant-ready evidence pack. Zero LLM tax math.
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row gap-3">
+          <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
             <button type="button" className="btn-volt" onClick={onLoadSample}>
               Load sample (£56k)
             </button>
-            <button type="button" className="btn-ghost-dark" onClick={onOpenWorkbench}>
+            <button type="button" className="btn-secondary" onClick={onOpenWorkbench}>
               Check my position
             </button>
           </div>
-          <ul className="mt-7 grid grid-cols-2 gap-x-4 gap-y-2 max-w-md">
-            {proof.map((item) => (
-              <li
-                key={item}
-                className="text-[11px] text-[#7F948B] leading-snug flex items-start gap-2"
-              >
-                <span className="mt-1.5 h-1 w-1 rounded-full bg-volt shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-5 text-[12px] text-muted-soft tracking-tight">
+            13 boundary tests · GOV.UK citations · £0 API keys required
+          </p>
         </div>
-        <div className="lg:col-span-7">
+
+        <div className="mt-10 lg:mt-12">
           <HeroShowcase
             input={input}
             analysis={analysis}

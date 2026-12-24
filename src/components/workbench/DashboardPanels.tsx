@@ -7,7 +7,7 @@ import {
   flaggedOpportunityRange,
   taxBreakdownSlices,
 } from '../../utils/metrics'
-import { formatGBP, formatRange, DISCLAIMER } from '../../utils/format'
+import { formatGBP, formatOpportunityRange, formatRange, DISCLAIMER } from '../../utils/format'
 import { buildPlainTextSummary } from '../AccountantPack'
 import { ConfidencePill, GovChip, type WorkbenchTab } from './shared'
 
@@ -53,7 +53,10 @@ function OverviewPanel({
         <Kpi title="Net take-home (est.)" value={formatGBP(takeHome)} />
         <Kpi title="Total tax & loan (est.)" value={formatGBP(result.totalEstimatedDeductions)} />
         <Kpi title="Effective rate" value={`${rate}%`} />
-        <Kpi title="Flagged opportunity" value={formatRange(opp.min, opp.max)} />
+        <Kpi
+          title="Estimated opportunity"
+          value={formatOpportunityRange(opp.min, opp.max)}
+        />
       </div>
 
       <div className="workbench-card p-5">
@@ -306,12 +309,14 @@ function PackPanel({
 
 function ArchitecturePanel() {
   return (
-    <div className="rounded-2xl border border-obsidian-border bg-obsidian text-[#DDE5E1] p-6 sm:p-8" id="architecture">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-volt">Pipeline</p>
-      <h3 className="mt-2 text-xl font-semibold text-white tracking-tight">
+    <div className="workbench-card p-6 sm:p-8" id="architecture">
+      <p className="text-[11px] uppercase tracking-[0.16em] text-muted font-medium">
+        Pipeline
+      </p>
+      <h3 className="mt-2 text-xl font-semibold text-ink-deep tracking-tight display">
         Why this is engineering — not a chatbot wrapper
       </h3>
-      <pre className="mt-6 text-[11px] sm:text-xs font-mono leading-relaxed overflow-x-auto text-[#A8B2AD]">
+      <pre className="mt-6 text-[11px] sm:text-xs font-mono leading-relaxed overflow-x-auto text-muted bg-stone rounded-xl border border-border p-4">
 {`Inputs
   ↓
 Versioned GOV.UK Config (2025/26 · 2026/27)
@@ -331,9 +336,9 @@ Cited output · confidence · Accountant Pack (print/PDF)`}
           ['HMRC citations', 'Rule ID + URL on each action'],
           ['£0 demo guarantee', 'Rule fallback if no API key'],
         ].map(([t, b]) => (
-          <li key={t} className="rounded-xl border border-obsidian-border bg-obsidian-elevated p-4">
-            <p className="font-medium text-white">{t}</p>
-            <p className="text-[#8FA199] mt-1 text-xs leading-relaxed">{b}</p>
+          <li key={t} className="rounded-xl border border-border bg-stone p-4">
+            <p className="font-medium text-ink">{t}</p>
+            <p className="text-muted mt-1 text-xs leading-relaxed">{b}</p>
           </li>
         ))}
       </ul>

@@ -62,7 +62,7 @@ export function taxBreakdownSlices(
 ): TaxSlice[] {
   const takeHome = estimatedTakeHome(input, result)
   return [
-    { key: 'takehome', label: 'Take-home (est.)', amount: takeHome, color: '#D4F35B' },
+    { key: 'takehome', label: 'Take-home (est.)', amount: takeHome, color: '#E4F222' },
     {
       key: 'it',
       label: 'Income Tax',

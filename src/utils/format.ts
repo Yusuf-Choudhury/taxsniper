@@ -12,6 +12,17 @@ export function formatRange(min: number, max: number): string {
   return `${formatGBP(min, { estimated: true })}–${formatGBP(max, { estimated: true })}`
 }
 
+export function formatOpportunityRange(min: number, max: number): string {
+  const fmt = (n: number) =>
+    new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: 'GBP',
+      maximumFractionDigits: 0,
+    }).format(n)
+  if (min === max) return fmt(min)
+  return `${fmt(min)} – ${fmt(max)}`
+}
+
 export const DISCLAIMER =
   'Estimate and checklist only — not definitive tax advice. Confirm with an accountant.'
 

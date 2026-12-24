@@ -1,7 +1,8 @@
 import { TaxSniperMark } from '../brand/TaxSniperMark'
 
 interface TopNavProps {
-  onLaunchDemo: () => void
+  onTrySample: () => void
+  onCheckPosition: () => void
 }
 
 const links = [
@@ -11,26 +12,29 @@ const links = [
   { href: '#pricing', label: 'Pricing' },
 ]
 
-export function TopNav({ onLaunchDemo }: TopNavProps) {
+export function TopNav({ onTrySample, onCheckPosition }: TopNavProps) {
   return (
-    <header className="glass-nav sticky top-0 z-50 no-print">
-      <div className="max-w-[1400px] mx-auto px-5 lg:px-8 h-14 flex items-center justify-between gap-6">
+    <header className="ramp-nav sticky top-0 z-50 no-print">
+      <div className="max-w-[1400px] mx-auto px-5 lg:px-8 h-[3.75rem] flex items-center justify-between gap-4">
         <a href="#" className="flex items-center gap-2.5 shrink-0">
           <TaxSniperMark className="h-8 w-8" />
-          <span className="text-[15px] font-semibold tracking-tight text-[#F4F6F5]">
-            TaxSniper
-          </span>
+          <span className="text-[15px] font-medium tracking-tight text-ink">TaxSniper</span>
         </a>
-        <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[#A8B2AD]">
+        <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-muted">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="hover:text-white transition-colors">
+            <a key={l.label} href={l.href} className="hover:text-ink transition-colors">
               {l.label}
             </a>
           ))}
         </nav>
-        <button type="button" className="btn-volt shrink-0" onClick={onLaunchDemo}>
-          Launch live demo →
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button type="button" className="btn-secondary hidden sm:inline-flex text-[13px] !py-2" onClick={onCheckPosition}>
+            Check my position
+          </button>
+          <button type="button" className="btn-volt text-[13px] !py-2" onClick={onTrySample}>
+            Try live sample
+          </button>
+        </div>
       </div>
     </header>
   )

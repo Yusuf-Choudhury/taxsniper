@@ -54,7 +54,7 @@ export function Workbench({
               }}
               className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors ${
                 activePersonaId === p.id
-                  ? 'bg-obsidian text-white border-obsidian'
+                  ? 'bg-ink text-white border-ink'
                   : 'bg-surface text-ink-secondary border-border hover:border-border-strong'
               }`}
             >
@@ -71,7 +71,7 @@ export function Workbench({
               onClick={() => onTabChange(key)}
               className={`px-3 sm:px-4 py-2.5 text-[12px] sm:text-[13px] font-semibold border-b-2 -mb-px transition-colors ${
                 tab === key
-                  ? 'border-obsidian text-ink-secondary'
+                  ? 'border-ink text-ink-secondary'
                   : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
