@@ -54,6 +54,11 @@ await shot(desktop, 'desktop-accountant-pack.png')
 await mobile.goto(base, { waitUntil: 'networkidle' })
 await shot(mobile, 'mobile-hero-viewport.png')
 
+const workbenchMobile = mobile.locator('#workbench')
+await workbenchMobile.scrollIntoViewIfNeeded()
+await mobile.waitForTimeout(300)
+await shot(mobile, 'mobile-workbench.png')
+
 await browser.close()
 
 if (errors.length) {

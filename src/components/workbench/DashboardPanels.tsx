@@ -7,7 +7,12 @@ import {
   flaggedOpportunityRange,
   taxBreakdownSlices,
 } from '../../utils/metrics'
-import { formatGBP, formatOpportunityRange, formatRange, DISCLAIMER } from '../../utils/format'
+import {
+  formatGBP,
+  formatEstimatedValueRange,
+  formatOpportunityRange,
+  DISCLAIMER,
+} from '../../utils/format'
 import { buildPlainTextSummary } from '../AccountantPack'
 import { ConfidencePill, GovChip, type WorkbenchTab } from './shared'
 
@@ -133,7 +138,7 @@ function OverviewPanel({
                 {action.summary}
               </p>
               <p className="mt-3 font-mono text-sm tabular-nums text-ink">
-                {formatRange(action.estimatedValueMin, action.estimatedValueMax)}
+                {formatEstimatedValueRange(action.estimatedValueMin, action.estimatedValueMax)}
               </p>
               <GovChip
                 ruleId={action.ruleId}

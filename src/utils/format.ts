@@ -8,8 +8,19 @@ export function formatGBP(value: number, options?: { estimated?: boolean }): str
 }
 
 export function formatRange(min: number, max: number): string {
-  if (min === max) return formatGBP(min, { estimated: true })
-  return `${formatGBP(min, { estimated: true })}–${formatGBP(max, { estimated: true })}`
+  return formatEstimatedValueRange(min, max)
+}
+
+/** Action card ranges: `£0 – £500 est.` (single est. suffix). */
+export function formatEstimatedValueRange(min: number, max: number): string {
+  const fmt = (n: number) =>
+    new Intl.NumberFormat('en-GB', {
+      style: 'currency',
+      currency: 'GBP',
+      maximumFractionDigits: 0,
+    }).format(n)
+  if (min === max) return `${fmt(min)} est.`
+  return `${fmt(min)} – ${fmt(max)} est.`
 }
 
 export function formatOpportunityRange(min: number, max: number): string {

@@ -5,6 +5,7 @@ export interface PersonaPreset {
   id: string
   label: string
   shortLabel: string
+  chipLabel: string
   description: string
   input: TaxPositionInput
 }
@@ -66,6 +67,7 @@ export const PERSONA_PRESETS: PersonaPreset[] = [
     id: 'freelancer',
     label: 'Side-Income Freelancer (£38k + £18k)',
     shortLabel: 'Side-Income Freelancer',
+    chipLabel: 'Side-Income Freelancer · £56k',
     description: 'Default ForgeHacks demo persona',
     input: sideIncomeFreelancer,
   },
@@ -73,6 +75,7 @@ export const PERSONA_PRESETS: PersonaPreset[] = [
     id: 'pa-taper',
     label: 'PA-Taper Earner (£108k + £6k)',
     shortLabel: 'PA-Taper Earner',
+    chipLabel: 'PA-Taper Earner · £108k',
     description: 'Personal Allowance taper from £100k',
     input: paTaperEarner,
   },
@@ -80,6 +83,7 @@ export const PERSONA_PRESETS: PersonaPreset[] = [
     id: 'vat-edge',
     label: 'VAT-Edge Sole Trader (£88k self-employed)',
     shortLabel: 'VAT-Edge Sole Trader',
+    chipLabel: 'VAT-Edge Sole Trader · £88k',
     description: 'VAT £90k + MTD Apr 2026 signals',
     input: vatEdgeSoleTrader,
   },

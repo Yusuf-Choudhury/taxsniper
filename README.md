@@ -81,7 +81,7 @@ Captured at **1440×900** (desktop) and **390×844** (iPhone) against the produc
 | View | Desktop (1440×900 viewport) | Mobile (390×844) |
 |------|-------------------------------|------------------|
 | Flagship hero | ![Desktop hero](docs/screenshots/desktop-hero-viewport.png) | ![Mobile hero](docs/screenshots/mobile-hero-viewport.png) |
-| Live workbench | ![Desktop workbench](docs/screenshots/desktop-workbench.png) | — |
+| Live workbench | ![Desktop workbench](docs/screenshots/desktop-workbench.png) | ![Mobile workbench](docs/screenshots/mobile-workbench.png) |
 | Accountant pack tab | ![Desktop pack](docs/screenshots/desktop-accountant-pack.png) | — |
 
 ---

@@ -4,6 +4,7 @@ import { PERSONA_PRESETS } from '../../data/personas'
 import { cloneInput } from '../../utils/metrics'
 import { ControlRail } from './ControlRail'
 import { DashboardPanels } from './DashboardPanels'
+import { WorkbenchShareBar } from './WorkbenchShareBar'
 import { TAB_LABELS, type WorkbenchTab } from './shared'
 
 interface WorkbenchProps {
@@ -43,7 +44,7 @@ export function Workbench({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 mb-6">
           {PERSONA_PRESETS.map((p) => (
             <button
               key={p.id}
@@ -52,13 +53,13 @@ export function Workbench({
                 onPersonaChange(p.id)
                 onChange(cloneInput(p.input))
               }}
-              className={`rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors ${
+              className={`rounded-full border px-3 py-2 text-left sm:text-center text-[11px] sm:text-[12px] font-medium transition-colors leading-snug ${
                 activePersonaId === p.id
                   ? 'bg-ink text-white border-ink'
                   : 'bg-surface text-ink-secondary border-border hover:border-border-strong'
               }`}
             >
-              {p.shortLabel}
+              {p.chipLabel}
             </button>
           ))}
         </div>
@@ -83,6 +84,7 @@ export function Workbench({
         <div className="grid lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           <ControlRail value={input} onChange={onChange} classified={analysis.classifiedExpenses} />
           <div className="lg:col-span-8 min-w-0">
+            <WorkbenchShareBar input={input} analysis={analysis} onTabChange={onTabChange} />
             <DashboardPanels tab={tab} input={input} analysis={analysis} />
           </div>
         </div>
