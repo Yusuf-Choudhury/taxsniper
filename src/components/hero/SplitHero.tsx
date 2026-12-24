@@ -28,15 +28,23 @@ export function SplitHero({
             Your tax, sniped.
           </h1>
           <p className="mt-4 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-            UK freelancers and side-income earners catch missed HMRC reliefs before deadlines —
-            deterministic math, GOV.UK citations, accountant-ready pack in minutes.
+            Built for UK salaried + freelance income and sole traders — including high earners
+            hitting the £100k personal allowance trap or the £90k VAT registration cliff.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
-            <button type="button" className="btn-volt" onClick={onLoadSample}>
-              Snipe my tax free
+            <button
+              type="button"
+              className="btn-volt min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={onLoadSample}
+            >
+              Try £56k sample — 10 seconds
             </button>
-            <button type="button" className="btn-secondary" onClick={onOpenWorkbench}>
-              See how it works
+            <button
+              type="button"
+              className="btn-secondary min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={onOpenWorkbench}
+            >
+              Check my position
             </button>
           </div>
           <p className="mt-5 text-[12px] text-muted-soft tracking-tight leading-relaxed">

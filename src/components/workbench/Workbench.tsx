@@ -1,6 +1,7 @@
 import type { AnalysisBundle } from '../../hooks/useTaxAnalysis'
 import type { TaxPositionInput } from '../../engine/types'
 import { UNDER_THE_HOOD_LABEL } from '../../evals/constants'
+import type { FlowStep } from '../ui/FlowProgress'
 import { ConsumerFlow } from './ConsumerFlow'
 import { UnderHoodModal } from './UnderHoodModal'
 
@@ -12,6 +13,8 @@ interface WorkbenchProps {
   onPersonaChange: (id: string) => void
   underHoodOpen: boolean
   onUnderHoodOpen: (open: boolean) => void
+  flowStep: FlowStep
+  onFlowStepChange: (step: FlowStep) => void
 }
 
 export function Workbench({
@@ -22,6 +25,8 @@ export function Workbench({
   onPersonaChange,
   underHoodOpen,
   onUnderHoodOpen,
+  flowStep,
+  onFlowStepChange,
 }: WorkbenchProps) {
   return (
     <section id="workbench" className="bg-canvas border-t border-border scroll-mt-14">
@@ -45,12 +50,14 @@ export function Workbench({
           analysis={analysis}
           activePersonaId={activePersonaId}
           onPersonaChange={onPersonaChange}
+          flowStep={flowStep}
+          onFlowStepChange={onFlowStepChange}
         />
 
         <div className="mt-10 max-w-3xl mx-auto">
           <button
             type="button"
-            className="w-full workbench-card px-4 py-3.5 text-left text-[13px] font-semibold text-ink-secondary hover:bg-surface-muted/50 transition-colors rounded-2xl"
+            className="w-full workbench-card px-4 py-3.5 min-h-[44px] text-left text-[13px] font-semibold text-ink-secondary hover:bg-surface-muted/50 transition-colors rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             onClick={() => onUnderHoodOpen(true)}
           >
             {UNDER_THE_HOOD_LABEL}

@@ -4,8 +4,9 @@ import type { JurisdictionId } from '../../engine/jurisdictions/types'
 import { HMRC_CHECKS_PASSED } from '../../evals/constants'
 import { JURISDICTION_WAITLIST_KEY } from '../workbench/JurisdictionSelector'
 import { DISCLAIMER } from '../../utils/format'
-import { trackFunnelEvent } from '../../utils/funnel'
-import { submitWaitlist, type WaitlistSegment } from '../../utils/waitlist'
+import { trackEvent } from '../../utils/analytics'
+import { copyWithToast } from '../ui/CopyToast'
+import { submitWaitlist, type WaitlistTrack } from '../../utils/waitlist'
 
 const tiers = [
   {
@@ -24,33 +25,36 @@ const tiers = [
     id: 'founding',
     name: 'Founding Annual Check',
     price: '£79/yr',
-    badge: 'Founding waitlist · £20 refundable deposit',
+    badge: 'Pro waitlist — billing opens soon',
     roi: 'One missed relief pays for 10+ years of TaxSniper.',
     description:
       'Multi-year tracking, CSV bank-feed expense pre-classification, deadline alerts, accountant-ready evidence bundle.',
-    cta: 'Join founding waitlist below',
+    cta: 'Join Pro waitlist',
     founding: true,
     highlight: true,
+    track: 'deposit_interest' as WaitlistTrack,
   },
   {
     id: 'practice',
     name: 'Accountant Practice',
     price: '£199/mo',
-    badge: 'Early access — starter',
+    badge: 'Accountant Pilot',
     roi: 'White-label packs that make Q4 evidence reviews billable, not chaotic.',
     description:
       'Multi-client batch review and white-label client evidence packs for UK practices.',
-    cta: 'Request practice early access',
+    cta: 'Request Accountant Pilot',
     founding: true,
     highlight: false,
+    track: 'accountant_pilot' as WaitlistTrack,
   },
 ] as const
 
 export function PricingSection() {
   const [email, setEmail] = useState('')
-  const [segment, setSegment] = useState<WaitlistSegment>('sole-trader')
+  const [track, setTrack] = useState<WaitlistTrack>('individual')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle')
-  const [mode, setMode] = useState<'endpoint' | 'local' | null>(null)
+  const [referralUrl, setReferralUrl] = useState<string | null>(null)
+  const [submitMode, setSubmitMode] = useState<'supabase' | 'local' | null>(null)
   const [jurisdictionHint, setJurisdictionHint] = useState<string | null>(null)
 
   useEffect(() => {
@@ -64,6 +68,7 @@ export function PricingSection() {
       setJurisdictionHint(
         `${pack.flag} ${pack.label} (${pack.authority}) pack — join the waitlist to get notified at launch.`,
       )
+      setTrack('country_notify')
     }
     syncFromStorage()
     const onPref = () => {
@@ -74,20 +79,44 @@ export function PricingSection() {
     return () => window.removeEventListener('taxsniper:jurisdiction-waitlist', onPref)
   }, [])
 
+  const focusWaitlist = (nextTrack: WaitlistTrack) => {
+    setTrack(nextTrack)
+    if (nextTrack === 'accountant_pilot') {
+      trackEvent('accountant_pilot_clicked', { track: nextTrack })
+    }
+    if (nextTrack === 'deposit_interest') {
+      trackEvent('deposit_clicked', { track: nextTrack })
+    }
+    document.getElementById('pricing-waitlist')?.scrollIntoView({ behavior: 'smooth' })
+    window.setTimeout(() => document.getElementById('wl-email')?.focus({ preventScroll: true }), 400)
+  }
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!email.includes('@')) return
     setStatus('submitting')
     try {
-      const result = await submitWaitlist(email, segment)
-      setMode(result)
+      const jurisdiction =
+        track === 'country_notify' && jurisdictionHint ? jurisdictionHint.slice(0, 32) : 'UK'
+      const result = await submitWaitlist(email, track, { jurisdiction })
+      setReferralUrl(result.referralUrl)
+      setSubmitMode(result.mode)
       setStatus('done')
-      trackFunnelEvent('waitlist_submitted', { segment })
+      trackEvent('waitlist_joined', { track })
       setEmail('')
     } catch {
       setStatus('error')
     }
   }
+
+  const trackLabel =
+    track === 'accountant_pilot'
+      ? 'Accountant Pilot (£199/mo)'
+      : track === 'deposit_interest'
+        ? 'Pro / Founding Member'
+        : track === 'country_notify'
+          ? 'Country launch notify'
+          : 'Individual freelancer / sole trader'
 
   return (
     <section id="pricing" className="bg-stone border-t border-border scroll-mt-14">
@@ -99,7 +128,7 @@ export function PricingSection() {
           ROI-first pricing for UK freelancers & accountants
         </h2>
         <p className="mt-3 text-sm text-muted max-w-2xl leading-relaxed">
-          Reserve founding pricing today — no card required.{' '}
+          Honest £0 waitlist while Stripe billing ships — no fake checkout.{' '}
           <strong className="font-medium text-ink-secondary">
             Zero financial figures leave your browser.
           </strong>
@@ -129,19 +158,20 @@ export function PricingSection() {
               {!tier.founding ? (
                 <a
                   href="#workbench"
-                  className="mt-5 btn-volt text-center text-[13px] !py-2.5"
+                  className="mt-5 btn-volt text-center text-[13px] !py-2.5 min-h-[44px]"
                 >
                   {tier.cta}
                 </a>
               ) : (
-                <a
-                  href="#pricing-waitlist"
-                  className={`mt-5 text-center text-[13px] !py-2.5 rounded-full font-semibold ${
+                <button
+                  type="button"
+                  className={`mt-5 text-center text-[13px] !py-2.5 min-h-[44px] rounded-full font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                     tier.highlight ? 'btn-volt' : 'btn-secondary'
                   }`}
+                  onClick={() => focusWaitlist(tier.track)}
                 >
                   {tier.cta}
-                </a>
+                </button>
               )}
             </article>
           ))}
@@ -155,18 +185,42 @@ export function PricingSection() {
             onSubmit={onSubmit}
             className="lg:col-span-7 workbench-card p-5 sm:p-6 no-print"
           >
-            <h3 className="text-sm font-semibold text-ink-secondary">
-              Founding waitlist & Accountant Pack email capture
-            </h3>
+            <h3 className="text-sm font-semibold text-ink-secondary">{trackLabel} waitlist</h3>
             {jurisdictionHint ? (
               <p className="mt-2 text-xs font-medium text-ink-secondary bg-volt/25 border border-volt/50 rounded-lg px-3 py-2 leading-relaxed">
                 {jurisdictionHint}
               </p>
             ) : null}
             <p className="mt-2 text-xs text-ink-muted leading-relaxed">
-              Reserve £79/yr founding access (£20 refundable deposit when we open) or request
-              practice early access. Email + segment only — we never ask for income or tax figures.
+              Email only — we never ask for income or tax figures. When billing opens, Founding
+              members get early access; Accountant Pilot stays a separate practice onboarding flow.
             </p>
+            <fieldset className="mt-4">
+              <legend className="text-xs font-medium text-ink-secondary">Track</legend>
+              <div className="mt-2 flex flex-col gap-2">
+                {(
+                  [
+                    ['individual', 'Individual / sole trader (£0)'],
+                    ['deposit_interest', 'Pro / Founding Member (early access)'],
+                    ['accountant_pilot', 'Accountant Pilot (£199/mo)'],
+                    ...(jurisdictionHint ? [['country_notify', 'Country launch notify'] as const] : []),
+                  ] as const
+                ).map(([id, label]) => (
+                  <label
+                    key={id}
+                    className="flex items-center gap-2 text-sm text-ink-muted cursor-pointer min-h-[44px]"
+                  >
+                    <input
+                      type="radio"
+                      name="track"
+                      checked={track === id}
+                      onChange={() => setTrack(id)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="block mt-4 text-xs font-medium text-ink-secondary" htmlFor="wl-email">
               Email
             </label>
@@ -178,48 +232,37 @@ export function PricingSection() {
               value={email}
               onChange={(ev) => setEmail(ev.target.value)}
               placeholder="you@example.com"
-              className="mt-1.5 w-full max-w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink-secondary focus:outline-none focus:ring-2 focus:ring-accent/40"
+              className="mt-1.5 w-full max-w-full rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink-secondary min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
             />
-            <fieldset className="mt-4">
-              <legend className="text-xs font-medium text-ink-secondary">I am a…</legend>
-              <div className="mt-2 flex flex-col sm:flex-row gap-2">
-                <label className="flex items-center gap-2 text-sm text-ink-muted cursor-pointer">
-                  <input
-                    type="radio"
-                    name="segment"
-                    checked={segment === 'sole-trader'}
-                    onChange={() => setSegment('sole-trader')}
-                  />
-                  Sole Trader / Freelancer
-                </label>
-                <label className="flex items-center gap-2 text-sm text-ink-muted cursor-pointer">
-                  <input
-                    type="radio"
-                    name="segment"
-                    checked={segment === 'accountant'}
-                    onChange={() => setSegment('accountant')}
-                  />
-                  UK Accountant / Bookkeeper
-                </label>
-              </div>
-            </fieldset>
             <button
               type="submit"
               disabled={status === 'submitting'}
-              className="mt-5 btn-volt w-full sm:w-auto"
+              className="mt-5 btn-volt w-full sm:w-auto min-h-[44px]"
             >
-              {status === 'submitting' ? 'Submitting…' : 'Join waitlist — £20 deposit reserved'}
+              {status === 'submitting' ? 'Submitting…' : 'Join waitlist — no card required'}
             </button>
-            {status === 'done' ? (
-              <p className="mt-3 text-sm text-emerald-pill font-medium">
-                {mode === 'endpoint'
-                  ? 'Thanks — recorded locally and sent to your waitlist endpoint.'
-                  : 'Thanks — saved on this device (static confirmation until an endpoint is configured).'}
-              </p>
+            {status === 'done' && referralUrl ? (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+                <p className="text-sm font-medium text-emerald-pill">
+                  {submitMode === 'supabase'
+                    ? "You're on the list. Share your referral link:"
+                    : "Saved — share your referral link when you're back online:"}
+                </p>
+                <p className="mt-2 text-xs font-mono text-ink-secondary break-all">{referralUrl}</p>
+                <button
+                  type="button"
+                  className="mt-3 btn-secondary text-[13px] min-h-[44px]"
+                  onClick={() =>
+                    copyWithToast(referralUrl, 'Referral link copied.')
+                  }
+                >
+                  Copy referral link
+                </button>
+              </div>
             ) : null}
             {status === 'error' ? (
               <p className="mt-3 text-sm text-amber-pill">
-                Could not reach waitlist endpoint — try again or use local-only mode.
+                Could not reach waitlist — try again in a moment.
               </p>
             ) : null}
           </form>
@@ -227,7 +270,7 @@ export function PricingSection() {
             <p className="text-[13px] leading-relaxed text-muted">{DISCLAIMER}</p>
             <p className="mt-3 text-xs text-muted-soft leading-relaxed">
               Payback framing is illustrative — reliefs depend on your position. Hosted at £0 on
-              GitHub Pages with {HMRC_CHECKS_PASSED} HMRC checks on every CI run.
+              GitHub Pages with {HMRC_CHECKS_PASSED}+ HMRC tests on every CI run.
             </p>
           </div>
         </div>

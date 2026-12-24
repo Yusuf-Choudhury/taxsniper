@@ -1,3 +1,5 @@
+import type { AnalyticsEvent } from './analytics'
+
 export type FunnelEvent =
   | 'sample_clicked'
   | 'scenario_shared'
@@ -7,11 +9,17 @@ export type FunnelEvent =
 export interface FunnelEventPayload {
   event: FunnelEvent
   at: string
-  /** Segment only — never financial figures or email. */
   meta?: Record<string, string>
 }
 
 const STORAGE_KEY = 'taxsniper-funnel-events'
+
+const ANALYTICS_TO_FUNNEL: Partial<Record<AnalyticsEvent, FunnelEvent>> = {
+  sample_tried: 'sample_clicked',
+  scenario_shared: 'scenario_shared',
+  pack_downloaded: 'pack_printed',
+  waitlist_joined: 'waitlist_submitted',
+}
 
 function readQueue(): FunnelEventPayload[] {
   try {
@@ -30,6 +38,27 @@ function writeQueue(events: FunnelEventPayload[]) {
 
 const memoryBuffer: FunnelEventPayload[] = []
 
+export function recordFunnelMirror(
+  event: AnalyticsEvent,
+  meta?: Record<string, string>,
+): void {
+  const mapped = ANALYTICS_TO_FUNNEL[event]
+  if (!mapped) return
+  const payload: FunnelEventPayload = {
+    event: mapped,
+    at: new Date().toISOString(),
+    meta,
+  }
+  if (typeof localStorage !== 'undefined') {
+    const q = readQueue()
+    q.push(payload)
+    writeQueue(q)
+  } else {
+    memoryBuffer.push(payload)
+  }
+}
+
+/** @deprecated use trackEvent from ./analytics */
 export function trackFunnelEvent(
   event: FunnelEvent,
   meta?: Record<string, string>,
@@ -46,7 +75,6 @@ export function trackFunnelEvent(
   } else {
     memoryBuffer.push(payload)
   }
-  void flushAnalytics(payload)
   return payload
 }
 
@@ -59,25 +87,8 @@ function sanitizeMeta(meta: Record<string, string>): Record<string, string> {
   return out
 }
 
-async function flushAnalytics(payload: FunnelEventPayload): Promise<void> {
-  const endpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT as string | undefined
-  if (!endpoint?.trim()) return
-  try {
-    await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      keepalive: true,
-    })
-  } catch {
-    /* anonymous telemetry must never break UX */
-  }
-}
-
 export function getFunnelEvents(): FunnelEventPayload[] {
-  return typeof localStorage !== 'undefined'
-    ? readQueue()
-    : [...memoryBuffer]
+  return typeof localStorage !== 'undefined' ? readQueue() : [...memoryBuffer]
 }
 
 export function funnelEventCounts(): Record<FunnelEvent, number> {
