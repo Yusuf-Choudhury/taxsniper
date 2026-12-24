@@ -201,7 +201,7 @@ function LedgerPanel({
           <span className="font-mono text-[10px] text-volt border border-ledger-border rounded-md px-2 py-0.5 whitespace-nowrap">
             {result.taxYear.label}
           </span>
-          <span className="text-[10px] font-semibold bg-accent text-ink-deep rounded-md px-2 py-1 whitespace-nowrap tabular-nums shadow-sm">
+          <span className="text-[10px] font-bold bg-volt text-[#1A1918] rounded-md px-2 py-1 whitespace-nowrap tabular-nums shadow-sm border border-[#E4F222]">
             {savingsBadge}
           </span>
         </span>

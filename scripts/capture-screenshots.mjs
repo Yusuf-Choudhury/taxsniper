@@ -75,8 +75,9 @@ await workbenchMobile.scrollIntoViewIfNeeded()
 await mobile.waitForTimeout(300)
 await shot(mobile, 'mobile-workbench.png')
 
-await mobile.goto(`${base}/#pricing`, { waitUntil: 'networkidle' })
-await mobile.waitForTimeout(400)
+await mobile.goto(base, { waitUntil: 'networkidle' })
+await mobile.locator('#pricing').scrollIntoViewIfNeeded()
+await mobile.waitForTimeout(450)
 await shot(mobile, 'mobile-pricing-waitlist.png')
 
 await browser.close()

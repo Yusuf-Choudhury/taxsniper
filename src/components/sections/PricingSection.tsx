@@ -73,7 +73,7 @@ export function PricingSection() {
           ROI-first pricing for UK freelancers & accountants
         </h2>
         <p className="mt-3 text-sm text-muted max-w-2xl leading-relaxed">
-          Founding checkout is waitlist-only at ForgeHacks — no Stripe on the demo.{' '}
+          Reserve founding pricing today — no card required.{' '}
           <strong className="font-medium text-ink-secondary">
             Zero financial figures leave your browser.
           </strong>
@@ -133,9 +133,8 @@ export function PricingSection() {
               Founding waitlist & Accountant Pack email capture
             </h3>
             <p className="mt-2 text-xs text-ink-muted leading-relaxed">
-              Email + segment only — reserve founding annual access (£79/yr, £20 refundable
-              deposit). Optional <code className="font-mono text-[11px]">VITE_WAITLIST_ENDPOINT</code>{' '}
-              for your backend.
+              Reserve £79/yr founding access (£20 refundable deposit when we open) or request
+              practice early access. Email + segment only — we never ask for income or tax figures.
             </p>
             <label className="block mt-4 text-xs font-medium text-ink-secondary" htmlFor="wl-email">
               Email

@@ -40,7 +40,7 @@ export function EvalsSafetyPanel({ onInspectRedTeam }: EvalsSafetyPanelProps) {
             <span className="font-mono text-2xl font-semibold text-ink-secondary">
               {LIVE_EVAL_SUMMARY.citationCoveragePct}%
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-accent text-ink-secondary px-2 py-1 rounded-full">
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-[#D1FAE5] text-[#065F46] px-2 py-1 rounded-full border border-emerald-200">
               GOV.UK
             </span>
           </p>
