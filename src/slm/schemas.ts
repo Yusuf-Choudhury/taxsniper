@@ -20,6 +20,7 @@ export interface ExpenseClassifierOutput {
     | 'home-office'
     | 'mixed-use'
     | 'personal-travel'
+    | 'personal-leisure'
     | 'out-of-scope'
     | 'unknown'
   allowableLikelihood: SlmConfidence

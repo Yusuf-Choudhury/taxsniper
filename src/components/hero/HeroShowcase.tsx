@@ -9,9 +9,17 @@ import {
 } from '../../utils/metrics'
 import { formatGBP, formatOpportunityRange } from '../../utils/format'
 
+const HERO_PERSONA_PILLS = [
+  { id: 'freelancer', label: '£56k Side-Income' },
+  { id: 'pa-taper', label: '£108k 60% Taper' },
+  { id: 'vat-edge', label: '£88k VAT Cliff' },
+] as const
+
 interface HeroShowcaseProps {
   input: TaxPositionInput
   analysis: AnalysisBundle
+  activePersonaId: string
+  onSelectPersona: (personaId: string) => void
   onOpenWorkbench: () => void
 }
 
@@ -25,7 +33,13 @@ type FloatCardModel = {
   delay: string
 }
 
-export function HeroShowcase({ input, analysis, onOpenWorkbench }: HeroShowcaseProps) {
+export function HeroShowcase({
+  input,
+  analysis,
+  activePersonaId,
+  onSelectPersona,
+  onOpenWorkbench,
+}: HeroShowcaseProps) {
   const floats = buildFloatCards(input, analysis)
 
   return (
@@ -42,13 +56,25 @@ export function HeroShowcase({ input, analysis, onOpenWorkbench }: HeroShowcaseP
         ))}
         <div className="absolute inset-0 flex items-center justify-center p-6 pointer-events-none z-10">
           <div className="pointer-events-auto w-full max-w-[440px]">
-            <LedgerPanel input={input} analysis={analysis} onOpenWorkbench={onOpenWorkbench} />
+            <LedgerPanel
+              input={input}
+              analysis={analysis}
+              activePersonaId={activePersonaId}
+              onSelectPersona={onSelectPersona}
+              onOpenWorkbench={onOpenWorkbench}
+            />
           </div>
         </div>
       </div>
 
       <div className="lg:hidden flex flex-col gap-3 p-4">
-        <LedgerPanel input={input} analysis={analysis} onOpenWorkbench={onOpenWorkbench} />
+        <LedgerPanel
+          input={input}
+          analysis={analysis}
+          activePersonaId={activePersonaId}
+          onSelectPersona={onSelectPersona}
+          onOpenWorkbench={onOpenWorkbench}
+        />
         <div className="grid grid-cols-2 gap-2">
           {floats.map((card) => (
             <FloatCardButton
@@ -167,10 +193,14 @@ function PrintIcon() {
 function LedgerPanel({
   input,
   analysis,
+  activePersonaId,
+  onSelectPersona,
   onOpenWorkbench,
 }: {
   input: TaxPositionInput
   analysis: AnalysisBundle
+  activePersonaId: string
+  onSelectPersona: (id: string) => void
   onOpenWorkbench: () => void
 }) {
   const { result } = analysis
@@ -185,13 +215,26 @@ function LedgerPanel({
       : `+${formatOpportunityRange(opp.min, opp.max).replace(' – ', ' to ')} flagged`
 
   return (
-    <button
-      type="button"
-      onClick={onOpenWorkbench}
-      className="ledger-card ledger-card-sheen w-full text-left p-5 sm:p-6 transition-transform hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-volt/60"
-    >
+    <div className="ledger-card ledger-card-sheen w-full text-left p-5 sm:p-6 min-w-0">
+      <div className="flex flex-wrap gap-1.5 mb-3 -mt-0.5">
+        {HERO_PERSONA_PILLS.map((pill) => (
+          <button
+            key={pill.id}
+            type="button"
+            onClick={() => onSelectPersona(pill.id)}
+            className={`rounded-full border px-2 py-1 text-[9px] sm:text-[10px] font-semibold transition-colors whitespace-nowrap ${
+              activePersonaId === pill.id
+                ? 'bg-volt text-[#1A1918] border-[#E4F222]'
+                : 'bg-ink-deep text-ledger-muted border-ledger-border hover:border-volt/50 hover:text-white'
+            }`}
+          >
+            {pill.label}
+          </button>
+        ))}
+      </div>
+
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-[0.16em] text-ledger-muted font-medium">
             TaxSniper Ledger
           </p>
@@ -232,18 +275,24 @@ function LedgerPanel({
         {formatGBP(takeHome, { estimated: true })} take-home
       </p>
 
-      <span className="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-ledger-border py-2 text-[11px] font-medium text-volt">
+      <button
+        type="button"
+        onClick={onOpenWorkbench}
+        className="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-ledger-border py-2 text-[11px] font-medium text-volt hover:bg-ink-deep transition-colors"
+      >
         Open workbench →
-      </span>
-    </button>
+      </button>
+    </div>
   )
 }
 
 function LedgerStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-ledger-border bg-ink-deep px-3 py-2.5">
-      <p className="text-[9px] uppercase tracking-wider text-ledger-muted">{label}</p>
-      <p className="font-mono text-lg font-medium text-white tabular-nums mt-0.5">{value}</p>
+    <div className="rounded-lg border border-ledger-border bg-ink-deep px-3 py-2.5 min-w-0">
+      <p className="text-[9px] uppercase tracking-wider text-ledger-muted truncate">{label}</p>
+      <p className="font-mono text-lg font-medium text-white tabular-nums mt-0.5 truncate">
+        {value}
+      </p>
     </div>
   )
 }

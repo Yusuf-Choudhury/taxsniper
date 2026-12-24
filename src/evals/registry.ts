@@ -50,8 +50,8 @@ export const RED_TEAM_EXAMPLES: RedTeamExample[] = [
 
 /** Mirrors Vitest golden + safety counts — update when adding eval cases. */
 export const LIVE_EVAL_SUMMARY = {
-  vitestTotal: 57,
-  vitestPassing: 57,
+  vitestTotal: 73,
+  vitestPassing: 73,
   goldenHmrcCases: 28,
   citationRulesChecked: 56,
   citationCoveragePct: 100,

@@ -5,6 +5,7 @@ import { SplitHero } from './components/hero/SplitHero'
 import { Workbench } from './components/workbench/Workbench'
 import { ComparisonSection } from './components/sections/ComparisonSection'
 import { ProductFlowSection } from './components/sections/ProductFlowSection'
+import { FaqSection } from './components/sections/FaqSection'
 import { PricingSection } from './components/sections/PricingSection'
 import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
@@ -69,6 +70,13 @@ export default function App() {
     setActivePersonaId(matched?.id ?? 'custom')
   }, [])
 
+  const selectHeroPersona = useCallback((personaId: string) => {
+    const preset = PERSONA_PRESETS.find((p) => p.id === personaId)
+    if (!preset) return
+    setActivePersonaId(personaId)
+    setInput(cloneInput(preset.input))
+  }, [])
+
   return (
     <div className="min-h-screen overflow-x-hidden max-w-[100vw]">
       <AnnouncementBar onClick={scrollWorkbench} />
@@ -76,6 +84,8 @@ export default function App() {
       <SplitHero
         input={input}
         analysis={analysis}
+        activePersonaId={activePersonaId}
+        onSelectPersona={selectHeroPersona}
         onLoadSample={loadSample}
         onOpenWorkbench={scrollWorkbench}
       />
@@ -91,6 +101,7 @@ export default function App() {
         onTabChange={setTab}
       />
       <PricingSection />
+      <FaqSection />
       <footer className="bg-stone border-t border-border py-8 text-center text-xs text-muted px-4">
         <div className="flex items-center justify-center gap-2 mb-3">
           <TaxSniperMark className="h-6 w-6 shrink-0" />

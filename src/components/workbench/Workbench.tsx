@@ -89,6 +89,7 @@ export function Workbench({
               tab={tab}
               input={input}
               analysis={analysis}
+              onChange={onChange}
               onInspectRedTeam={(description, amount) => {
                 onChange({
                   ...input,

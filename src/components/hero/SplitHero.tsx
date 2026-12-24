@@ -5,6 +5,8 @@ import { HeroShowcase } from './HeroShowcase'
 interface SplitHeroProps {
   input: TaxPositionInput
   analysis: AnalysisBundle
+  activePersonaId: string
+  onSelectPersona: (personaId: string) => void
   onLoadSample: () => void
   onOpenWorkbench: () => void
 }
@@ -12,6 +14,8 @@ interface SplitHeroProps {
 export function SplitHero({
   input,
   analysis,
+  activePersonaId,
+  onSelectPersona,
   onLoadSample,
   onOpenWorkbench,
 }: SplitHeroProps) {
@@ -43,6 +47,8 @@ export function SplitHero({
           <HeroShowcase
             input={input}
             analysis={analysis}
+            activePersonaId={activePersonaId}
+            onSelectPersona={onSelectPersona}
             onOpenWorkbench={onOpenWorkbench}
           />
         </div>

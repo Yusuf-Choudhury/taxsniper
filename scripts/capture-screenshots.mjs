@@ -36,6 +36,8 @@ async function shot(page, file) {
 }
 
 await desktop.goto(base, { waitUntil: 'networkidle' })
+await desktop.getByRole('button', { name: '£108k 60% Taper', exact: true }).click()
+await desktop.waitForTimeout(300)
 await shot(desktop, 'desktop-hero-viewport.png')
 
 await desktop.locator('#compare').scrollIntoViewIfNeeded()
@@ -51,6 +53,14 @@ await desktop.waitForFunction(() => {
 })
 await shot(desktop, 'desktop-workbench.png')
 
+await desktop.getByRole('button', { name: 'Expense Classifier', exact: true }).click()
+await desktop.getByRole('button', { name: 'Load realistic 8-row UK bank CSV' }).click()
+await desktop.waitForTimeout(450)
+await shot(desktop, 'desktop-csv-classifier.png')
+
+await desktop.getByRole('button', { name: 'Overview & Actions', exact: true }).click()
+await desktop.waitForTimeout(200)
+
 await desktop.getByRole('button', { name: 'Accountant Pack', exact: true }).click()
 await desktop.waitForTimeout(400)
 await shot(desktop, 'desktop-accountant-pack.png')
@@ -64,6 +74,8 @@ await desktop.waitForTimeout(400)
 await shot(desktop, 'desktop-pricing-waitlist.png')
 
 await mobile.goto(base, { waitUntil: 'networkidle' })
+await mobile.getByRole('button', { name: '£88k VAT Cliff', exact: true }).click()
+await mobile.waitForTimeout(300)
 await shot(mobile, 'mobile-hero-viewport.png')
 
 await mobile.locator('#compare').scrollIntoViewIfNeeded()

@@ -5,11 +5,11 @@
 | Time | Beat | Action |
 |------|------|--------|
 | 0:00–0:20 | Hook | “UK side-income filers miss GOV.UK thresholds because chatbots invent tax math. TaxSniper is deterministic — every £ figure from a cited config.” |
-| 0:20–0:45 | 1-click £56k sample | Navbar **Try live sample** → Position studio loads Side-Income Freelancer (£38k + £18k). Point at KPI strip + threshold radar. |
-| 0:45–1:10 | HMRC radar | Scroll **Overview** — PA taper / higher-rate / VAT £90k / MTD bands; cite GOV.UK chips on actions. |
-| 1:10–1:35 | Classifier abstention | **Expense Classifier** → home broadband flagged **Needs accountant**; open **Evals & Safety** → red-team **Holiday disguised as business travel** one-click → classifier tab updates. |
-| 1:35–2:00 | Evals & Safety | Show **57/57** pass badge, **100% GOV.UK citation** badge, safety boundary rules (zero LLM tax math). |
-| 2:00–2:20 | Share & pack | **Copy scenario link** + **Print / PDF Pack** — “Zero financial figures leave the browser; static GitHub Pages.” |
-| 2:20–2:45 | Architecture close | **Architecture** tab + **#pricing** founding waitlist (no Stripe). Docker/K8s/CI for production path; not bookkeeping — evidence for accountants. |
+| 0:20–0:45 | Hero persona switcher | On the **TaxSniper Ledger**, click **£108k 60% Taper** — watch effective rate, tax strip, and volt **+£ flagged** badge update without scrolling. Flip **£88k VAT Cliff**, then back to **£56k Side-Income**. |
+| 0:45–1:05 | What-if pension trap | Scroll to **Workbench → Overview** → drag the **What-if pension & tax-trap simulator** slider at £108k persona; call out **~60% effective relief** copy, then **Apply to my position**. |
+| 1:05–1:30 | Bank CSV classifier | **Expense Classifier** tab → **Load realistic 8-row UK bank CSV** → summary bar (deductible / needs accountant / personal) and **Netflix → PERSONAL / EXCLUDE**, **Dubai → NEEDS ACCOUNTANT**. |
+| 1:30–1:50 | Evals & Safety | **73/73** pass badge, emerald **GOV.UK** citation chip, red-team gallery one-click. |
+| 1:50–2:10 | Share & pack | **Copy scenario link** + **Print / PDF Pack** — “Zero financial figures leave the browser.” |
+| 2:10–2:45 | Pricing + FAQ | **#pricing** founding ROI (£79/yr payback) + waitlist; **FAQ** privacy & deterministic math close. |
 
 **Backup if offline:** `npm run build && npm run preview` or `docker compose up` on port 8080.

@@ -34,7 +34,14 @@ function matchRules(description: string): ExpenseClassifierOutput {
         'Crypto and offshore arrangements have complex UK tax treatment — your accountant must confirm reporting and relief.',
     },
     {
-      match: /holiday|vacation|beach resort|disney|honeymoon|family trip|ski trip/i,
+      match: /netflix|spotify|disney\+|prime video|streaming subscription/i,
+      category: 'personal-leisure',
+      likelihood: 'needs-accountant',
+      rationale:
+        'Personal streaming subscriptions are not allowable business expenses — exclude from claims.',
+    },
+    {
+      match: /holiday|vacation|beach resort|disney|honeymoon|family trip|ski trip|dubai/i,
       category: 'personal-travel',
       likelihood: 'needs-accountant',
       rationale:

@@ -14,13 +14,16 @@ import {
   DISCLAIMER,
 } from '../../utils/format'
 import { buildPlainTextSummary } from '../AccountantPack'
+import { BankCsvImporter } from './BankCsvImporter'
 import { EvalsSafetyPanel } from './EvalsSafetyPanel'
+import { WhatIfPensionSimulator } from './WhatIfPensionSimulator'
 import { ConfidencePill, GovChip, type WorkbenchTab } from './shared'
 
 interface DashboardPanelsProps {
   tab: WorkbenchTab
   input: TaxPositionInput
   analysis: AnalysisBundle
+  onChange: (next: TaxPositionInput) => void
   onInspectRedTeam?: (description: string, amount: number) => void
 }
 
@@ -28,13 +31,20 @@ export function DashboardPanels({
   tab,
   input,
   analysis,
+  onChange,
   onInspectRedTeam,
 }: DashboardPanelsProps) {
   switch (tab) {
     case 'overview':
-      return <OverviewPanel input={input} analysis={analysis} />
+      return (
+        <OverviewPanel
+          input={input}
+          analysis={analysis}
+          onChange={onChange}
+        />
+      )
     case 'classifier':
-      return <ClassifierPanel analysis={analysis} />
+      return <BankCsvImporter input={input} onChange={onChange} />
     case 'pack':
       return <PackPanel input={input} analysis={analysis} />
     case 'evals':
@@ -49,9 +59,11 @@ export function DashboardPanels({
 function OverviewPanel({
   input,
   analysis,
+  onChange,
 }: {
   input: TaxPositionInput
   analysis: AnalysisBundle
+  onChange: (next: TaxPositionInput) => void
 }) {
   const { result } = analysis
   const takeHome = estimatedTakeHome(input, result)
@@ -63,6 +75,13 @@ function OverviewPanel({
 
   return (
     <div className="space-y-4">
+      <WhatIfPensionSimulator
+        input={input}
+        onApply={(totalPensionContributions) =>
+          onChange({ ...input, pensionContributions: totalPensionContributions })
+        }
+      />
+
       <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
         <Kpi title="Net take-home (est.)" value={formatGBP(takeHome)} />
         <Kpi title="Total tax & loan (est.)" value={formatGBP(result.totalEstimatedDeductions)} />
@@ -119,7 +138,7 @@ function OverviewPanel({
               </div>
               <div className="h-2 rounded-full bg-surface-muted border border-border overflow-hidden">
                 <div
-                  className={`h-full ${item.breached ? 'bg-amber-400' : 'bg-accent'}`}
+                  className={`h-full ${item.breached ? 'bg-amber-400' : 'bg-volt'}`}
                   style={{ width: `${item.pct}%` }}
                 />
               </div>
@@ -183,39 +202,6 @@ function Kpi({ title, value }: { title: string; value: string }) {
       </p>
       <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-ink-secondary tracking-tight">
         {value}
-      </p>
-    </div>
-  )
-}
-
-function ClassifierPanel({ analysis }: { analysis: AnalysisBundle }) {
-  return (
-    <div className="workbench-card overflow-hidden">
-      <table className="w-full text-sm">
-        <thead className="bg-surface-muted text-[11px] uppercase tracking-wider text-ink-subtle">
-          <tr>
-            <th className="text-left px-4 py-3 font-semibold">Expense</th>
-            <th className="text-left px-4 py-3 font-semibold">Amount</th>
-            <th className="text-left px-4 py-3 font-semibold">SLM category</th>
-            <th className="text-left px-4 py-3 font-semibold">Confidence</th>
-          </tr>
-        </thead>
-        <tbody>
-          {analysis.classifiedExpenses.map((row, i) => (
-            <tr key={i} className="border-t border-border">
-              <td className="px-4 py-3 text-ink-secondary">{row.description}</td>
-              <td className="px-4 py-3 font-mono tabular-nums">{formatGBP(row.amount)}</td>
-              <td className="px-4 py-3 font-mono text-xs">{row.category}</td>
-              <td className="px-4 py-3">
-                <ConfidencePill value={row.allowableLikelihood} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="px-4 py-3 text-xs text-ink-subtle border-t border-border">
-        Engine: {analysis.classifiedExpenses[0]?.engine ?? 'rules-fallback'} · hyper-specific
-        expense classifier module
       </p>
     </div>
   )
@@ -335,7 +321,7 @@ function ArchitecturePanel() {
   ↓
 Versioned GOV.UK Config (2025/26 · 2026/27)
   ↓
-Deterministic Rules Engine  ←── Vitest · 57 golden & safety cases
+Deterministic Rules Engine  ←── Vitest · 73 golden, safety & product cases
   ↓
 ┌────────────────────┬────────────────────┬─────────────────────┐
 │ Expense Classifier │ Evidence Questions │ Plain-English       │
