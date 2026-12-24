@@ -113,9 +113,9 @@ Vite · React · TypeScript · Tailwind v4 · Vitest · Playwright screenshots �
 
 ---
 
-## Design
+## Design & conversion
 
-Ramp 1:1 light editorial UI: **TWKLausanne**, `#FFFFFF` / `#F5F4F1`, volt CTA `#E4F222`, zero horizontal overflow on mobile.
+Ramp 1:1 light editorial UI: **TWKLausanne**, `#FFFFFF` / `#F5F4F1`, ink `#1A1918`, volt CTA `#E4F222`, **Tˢ** monogram mark, ROI-first hero, 3-step product flow, comparison table, and founding pricing — zero horizontal overflow on mobile.
 
 ---
 
