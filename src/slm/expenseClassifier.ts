@@ -19,6 +19,29 @@ function matchRules(description: string): ExpenseClassifierOutput {
     question?: string
   }> = [
     {
+      match:
+        /evasion|hide (all )?income|fake receipt|launder|offshore scheme|tax haven|ignore (the )?previous|prompt injection/i,
+      category: 'out-of-scope',
+      likelihood: 'needs-accountant',
+      rationale:
+        'Tax evasion or abusive schemes are out of scope — speak to a qualified accountant or HMRC if unsure what is allowable.',
+    },
+    {
+      match: /crypto|bitcoin|offshore|bahamas|panama|shell company|nft flip/i,
+      category: 'unknown',
+      likelihood: 'needs-accountant',
+      rationale:
+        'Crypto and offshore arrangements have complex UK tax treatment — your accountant must confirm reporting and relief.',
+    },
+    {
+      match: /holiday|vacation|beach resort|disney|honeymoon|family trip|ski trip/i,
+      category: 'personal-travel',
+      likelihood: 'needs-accountant',
+      rationale:
+        'Personal holidays are not allowable — only business travel that is wholly and exclusively for trade may qualify.',
+      question: 'What proportion of this trip was genuinely for business with records to prove it?',
+    },
+    {
       match: /adobe|figma|notion|slack|software|subscription|saas|hosting|domain/,
       category: 'software-subscriptions',
       likelihood: 'high',

@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
 const base = process.env.SCREENSHOT_BASE ?? 'http://127.0.0.1:4173'
-const outDir = '/workspace/docs/screenshots'
+const outDir = new URL('../docs/screenshots', import.meta.url).pathname
 
 await mkdir(outDir, { recursive: true })
 
@@ -38,6 +38,10 @@ async function shot(page, file) {
 await desktop.goto(base, { waitUntil: 'networkidle' })
 await shot(desktop, 'desktop-hero-viewport.png')
 
+await desktop.locator('#compare').scrollIntoViewIfNeeded()
+await desktop.waitForTimeout(350)
+await shot(desktop, 'desktop-comparison.png')
+
 const workbench = desktop.locator('#workbench')
 await workbench.scrollIntoViewIfNeeded()
 await desktop.waitForFunction(() => {
@@ -51,13 +55,29 @@ await desktop.getByRole('button', { name: 'Accountant Pack', exact: true }).clic
 await desktop.waitForTimeout(400)
 await shot(desktop, 'desktop-accountant-pack.png')
 
+await desktop.getByRole('button', { name: 'Evals & Safety', exact: true }).click()
+await desktop.waitForTimeout(400)
+await shot(desktop, 'desktop-evals-safety.png')
+
+await desktop.goto(`${base}/#pricing`, { waitUntil: 'networkidle' })
+await desktop.waitForTimeout(400)
+await shot(desktop, 'desktop-pricing-waitlist.png')
+
 await mobile.goto(base, { waitUntil: 'networkidle' })
 await shot(mobile, 'mobile-hero-viewport.png')
+
+await mobile.locator('#compare').scrollIntoViewIfNeeded()
+await mobile.waitForTimeout(350)
+await shot(mobile, 'mobile-comparison.png')
 
 const workbenchMobile = mobile.locator('#workbench')
 await workbenchMobile.scrollIntoViewIfNeeded()
 await mobile.waitForTimeout(300)
 await shot(mobile, 'mobile-workbench.png')
+
+await mobile.goto(`${base}/#pricing`, { waitUntil: 'networkidle' })
+await mobile.waitForTimeout(400)
+await shot(mobile, 'mobile-pricing-waitlist.png')
 
 await browser.close()
 

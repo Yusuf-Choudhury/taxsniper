@@ -14,15 +14,22 @@ import {
   DISCLAIMER,
 } from '../../utils/format'
 import { buildPlainTextSummary } from '../AccountantPack'
+import { EvalsSafetyPanel } from './EvalsSafetyPanel'
 import { ConfidencePill, GovChip, type WorkbenchTab } from './shared'
 
 interface DashboardPanelsProps {
   tab: WorkbenchTab
   input: TaxPositionInput
   analysis: AnalysisBundle
+  onInspectRedTeam?: (description: string, amount: number) => void
 }
 
-export function DashboardPanels({ tab, input, analysis }: DashboardPanelsProps) {
+export function DashboardPanels({
+  tab,
+  input,
+  analysis,
+  onInspectRedTeam,
+}: DashboardPanelsProps) {
   switch (tab) {
     case 'overview':
       return <OverviewPanel input={input} analysis={analysis} />
@@ -30,6 +37,8 @@ export function DashboardPanels({ tab, input, analysis }: DashboardPanelsProps) 
       return <ClassifierPanel analysis={analysis} />
     case 'pack':
       return <PackPanel input={input} analysis={analysis} />
+    case 'evals':
+      return <EvalsSafetyPanel onInspectRedTeam={onInspectRedTeam} />
     case 'architecture':
       return <ArchitecturePanel />
     default:
@@ -326,7 +335,7 @@ function ArchitecturePanel() {
   ↓
 Versioned GOV.UK Config (2025/26 · 2026/27)
   ↓
-Deterministic Rules Engine  ←── Vitest · 13 boundary cases
+Deterministic Rules Engine  ←── Vitest · 57 golden & safety cases
   ↓
 ┌────────────────────┬────────────────────┬─────────────────────┐
 │ Expense Classifier │ Evidence Questions │ Plain-English       │

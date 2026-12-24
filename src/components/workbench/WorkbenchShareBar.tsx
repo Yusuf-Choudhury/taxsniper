@@ -3,6 +3,7 @@ import type { TaxPositionInput } from '../../engine/types'
 import { formatGBP } from '../../utils/format'
 import { effectiveTaxRate, estimatedTakeHome } from '../../utils/metrics'
 import { buildScenarioShareUrl } from '../../utils/scenarioShare'
+import { trackFunnelEvent } from '../../utils/funnel'
 import type { WorkbenchTab } from './shared'
 
 interface WorkbenchShareBarProps {
@@ -29,6 +30,7 @@ async function copyText(text: string, toast: string) {
 export function WorkbenchShareBar({ input, analysis, onTabChange }: WorkbenchShareBarProps) {
   const copyLink = async () => {
     const url = buildScenarioShareUrl(input)
+    trackFunnelEvent('scenario_shared')
     await copyText(url, 'Scenario link copied — share with your accountant or friends.')
   }
 
@@ -39,6 +41,7 @@ export function WorkbenchShareBar({ input, analysis, onTabChange }: WorkbenchSha
   }
 
   const openPrintPack = () => {
+    trackFunnelEvent('pack_printed')
     onTabChange('pack')
     requestAnimationFrame(() => {
       setTimeout(() => window.print(), 120)

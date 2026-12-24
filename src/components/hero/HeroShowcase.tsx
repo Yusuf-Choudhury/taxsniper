@@ -76,7 +76,7 @@ function buildFloatCards(input: TaxPositionInput, analysis: AnalysisBundle): Flo
       title: `HMRC ${result.taxYear.label} Rules`,
       line: 'Deterministic engine',
       subline: 'GOV.UK cited',
-      pill: { label: '13 boundary checks ✓', tone: 'emerald' },
+      pill: { label: '57 golden evals ✓', tone: 'emerald' },
       position: 'top-[6%] left-[2%]',
       delay: '0s',
     },
@@ -178,6 +178,11 @@ function LedgerPanel({
   const total = slices.reduce((s, a) => s + a.amount, 0) || 1
   const rate = effectiveTaxRate(input, result)
   const takeHome = estimatedTakeHome(input, result)
+  const opp = flaggedOpportunityRange(result.actions)
+  const savingsBadge =
+    opp.min === opp.max
+      ? `+${formatOpportunityRange(opp.min, opp.max)} flagged`
+      : `+${formatOpportunityRange(opp.min, opp.max).replace(' – ', ' to ')} flagged`
 
   return (
     <button
@@ -192,8 +197,13 @@ function LedgerPanel({
           </p>
           <p className="text-xs text-[#d8d6d0] mt-1">Live position · estimated</p>
         </div>
-        <span className="font-mono text-[10px] text-volt border border-ledger-border rounded-md px-2 py-0.5">
-          {result.taxYear.label}
+        <span className="flex flex-col items-end gap-1.5 shrink-0">
+          <span className="font-mono text-[10px] text-volt border border-ledger-border rounded-md px-2 py-0.5 whitespace-nowrap">
+            {result.taxYear.label}
+          </span>
+          <span className="text-[10px] font-semibold bg-accent text-ink-deep rounded-md px-2 py-1 whitespace-nowrap tabular-nums shadow-sm">
+            {savingsBadge}
+          </span>
         </span>
       </div>
 

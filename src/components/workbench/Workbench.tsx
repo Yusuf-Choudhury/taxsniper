@@ -85,7 +85,21 @@ export function Workbench({
           <ControlRail value={input} onChange={onChange} classified={analysis.classifiedExpenses} />
           <div className="lg:col-span-8 min-w-0">
             <WorkbenchShareBar input={input} analysis={analysis} onTabChange={onTabChange} />
-            <DashboardPanels tab={tab} input={input} analysis={analysis} />
+            <DashboardPanels
+              tab={tab}
+              input={input}
+              analysis={analysis}
+              onInspectRedTeam={(description, amount) => {
+                onChange({
+                  ...input,
+                  expenseLines: [
+                    { id: `red-team-${Date.now()}`, description, amount },
+                    ...input.expenseLines,
+                  ],
+                })
+                onTabChange('classifier')
+              }}
+            />
           </div>
         </div>
       </div>

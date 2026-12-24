@@ -3,7 +3,10 @@ import { AnnouncementBar } from './components/layout/AnnouncementBar'
 import { TopNav } from './components/layout/TopNav'
 import { SplitHero } from './components/hero/SplitHero'
 import { Workbench } from './components/workbench/Workbench'
-import { FoundingBand } from './components/sections/FoundingBand'
+import { ComparisonSection } from './components/sections/ComparisonSection'
+import { ProductFlowSection } from './components/sections/ProductFlowSection'
+import { PricingSection } from './components/sections/PricingSection'
+import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
 import type { WorkbenchTab } from './components/workbench/shared'
 import { cloneInput } from './utils/metrics'
@@ -14,6 +17,7 @@ import {
   applyScenarioPatch,
   readScenarioFromLocationSearch,
 } from './utils/scenarioShare'
+import { trackFunnelEvent } from './utils/funnel'
 
 function resolveInitialState(): { input: TaxPositionInput; personaId: string } {
   const base = cloneInput(sideIncomeFreelancer)
@@ -53,6 +57,7 @@ export default function App() {
   }, [])
 
   const loadSample = useCallback(() => {
+    trackFunnelEvent('sample_clicked')
     setActivePersonaId('freelancer')
     setInput(cloneInput(sideIncomeFreelancer))
     scrollWorkbench()
@@ -74,6 +79,8 @@ export default function App() {
         onLoadSample={loadSample}
         onOpenWorkbench={scrollWorkbench}
       />
+      <ProductFlowSection />
+      <ComparisonSection />
       <Workbench
         input={input}
         onChange={handleInputChange}
@@ -83,8 +90,12 @@ export default function App() {
         tab={tab}
         onTabChange={setTab}
       />
-      <FoundingBand />
+      <PricingSection />
       <footer className="bg-stone border-t border-border py-8 text-center text-xs text-muted px-4">
+        <div className="flex items-center justify-center gap-2 mb-3">
+          <TaxSniperMark className="h-6 w-6 shrink-0" />
+          <span className="text-sm font-medium text-ink-secondary tracking-tight">TaxSniper</span>
+        </div>
         <p>{DISCLAIMER}</p>
         <p className="mt-2">{CONTACT_EMAIL}</p>
       </footer>

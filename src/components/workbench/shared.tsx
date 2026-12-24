@@ -1,11 +1,17 @@
 import type { Confidence } from '../../engine/types'
 
-export type WorkbenchTab = 'overview' | 'classifier' | 'pack' | 'architecture'
+export type WorkbenchTab =
+  | 'overview'
+  | 'classifier'
+  | 'pack'
+  | 'evals'
+  | 'architecture'
 
 export const TAB_LABELS: Record<WorkbenchTab, string> = {
   overview: 'Overview & Actions',
   classifier: 'Expense Classifier',
   pack: 'Accountant Pack',
+  evals: 'Evals & Safety',
   architecture: 'Architecture',
 }
 

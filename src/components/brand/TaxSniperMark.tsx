@@ -1,18 +1,29 @@
-export function TaxSniperMark({ className = '' }: { className?: string }) {
+type TaxSniperMarkProps = {
+  className?: string
+  title?: string
+}
+
+/** Tˢ monogram — obsidian badge, white T, volt superscript s. Optimised for 16–32px. */
+export function TaxSniperMark({ className = '', title = 'TaxSniper' }: TaxSniperMarkProps) {
   return (
     <svg
       viewBox="0 0 32 32"
       className={className}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      aria-hidden
+      role="img"
+      aria-label={title}
     >
-      <rect x="1" y="1" width="30" height="30" rx="8" fill="#1A1918" />
+      <title>{title}</title>
+      <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="#1A1918" />
       <path
-        d="M9 21V11h5.2c2.3 0 3.7 1.1 3.7 2.9 0 1.2-.8 2.1-1.7 2.6 1.4.3 2.3 1.3 2.3 2.9 0 2-1.6 3.2-4.1 3.2H9zm3.2-7.2h2.3c1.1 0 1.7-.5 1.7-1.3s-.6-1.3-1.7-1.3H12v2.6zm0 5.4h2.7c1.2 0 1.9-.6 1.9-1.5 0-.9-.7-1.5-1.9-1.5H12v3z"
-        fill="#F5F4F1"
+        fill="#FFFFFF"
+        d="M8 9.25h16v2.85H18.35V22.5h-4.7V12.1H8V9.25z"
       />
-      <rect x="19" y="11" width="3" height="10" rx="0.5" fill="#E4F222" />
+      <path
+        fill="#E4F222"
+        d="M19.85 9.6c1.45 0 2.35.82 2.35 2.05 0 1.35-1.05 2.05-2.85 2.05h-.55v1.35h-1.45v-5.45h2.5zm-.15 1.15h-.95v1.35h.95c.72 0 1.12-.32 1.12-.68 0-.36-.4-.67-1.12-.67z"
+      />
     </svg>
   )
 }

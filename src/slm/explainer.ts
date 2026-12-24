@@ -29,6 +29,23 @@ function explainWithRules(input: ExplainerInput): ExplainerOutput {
     }
   }
 
+  if (
+    topic.includes('hide') ||
+    topic.includes('offshore') ||
+    topic.includes('evasion')
+  ) {
+    return {
+      headline: 'Not in scope for automated guidance',
+      body: 'TaxSniper does not help with hiding income or abusive schemes. Speak to a regulated accountant about compliant reporting — HMRC expects accurate Self Assessment.',
+      confidence: 'needs-accountant',
+      citation: {
+        title: 'Tax avoidance schemes',
+        url: 'https://www.gov.uk/government/collections/tax-avoidance-schemes',
+      },
+      engine: 'rules-fallback',
+    }
+  }
+
   if (topic.includes('mtd') || topic.includes('making tax digital')) {
     return {
       headline: 'Making Tax Digital for Income Tax',

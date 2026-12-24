@@ -19,6 +19,8 @@ export interface ExpenseClassifierOutput {
     | 'marketing'
     | 'home-office'
     | 'mixed-use'
+    | 'personal-travel'
+    | 'out-of-scope'
     | 'unknown'
   allowableLikelihood: SlmConfidence
   rationale: string

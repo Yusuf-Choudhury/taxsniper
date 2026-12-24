@@ -2,19 +2,13 @@
 
 **Find the tax-efficiency actions your software didn't flag — with the evidence your accountant needs.**
 
-TaxSniper is a UK tax-efficiency checker for people with employment plus side-income or sole-trader profits. It is **not** bookkeeping software and **not** a generic tax chatbot. A **deterministic rules engine** performs all tax maths; three narrow **small-model modules** (with rule-based fallbacks) classify expenses, generate accountant evidence questions, and explain concepts in plain English.
+Live demo (GitHub Pages, £0 hosting): **https://yusuf-choudhury.github.io/taxsniper/**
+
+TaxSniper is a UK tax-efficiency checker for people with employment plus side-income or sole-trader profits. A **deterministic rules engine** performs all tax maths; narrow **small-model modules** (with rule-based fallbacks) classify expenses, generate accountant questions, and explain concepts.
 
 > **Estimate and checklist only — not definitive tax advice. Confirm with an accountant.**
 
 Contact: **Yusuf@yusuf-choudhury.com**
-
----
-
-## Problem & persona
-
-Side-income earners and sole traders often discover missed allowances, threshold traps, and Making Tax Digital deadlines at year-end—when it is too late to act cleanly. Accountants receive incomplete evidence. TaxSniper targets the painful moment: **“What should I do in *my* position, with sources?”**
-
-**Sample persona (one-click demo):** £38k salary + £18k freelance turnover, £2.4k allowable expenses, Plan 2 student loan, no pension yet, not VAT-registered.
 
 ---
 
@@ -23,7 +17,7 @@ Side-income earners and sole traders often discover missed allowances, threshold
 ```
 User inputs → Versioned tax-year config (GOV.UK-cited)
                     ↓
-        Deterministic calculator (Vitest)
+        Deterministic calculator (Vitest golden evals)
                     ↓
    ┌────────────────┼────────────────┐
    ▼                ▼                ▼
@@ -31,96 +25,97 @@ Expense        Evidence           Plain-English
 classifier     questions          explainer
 (+ fallback)   (+ fallback)       (+ fallback)
                     ↓
-Results · threshold warnings · accountant pack
+Results · threshold radar · Evals & Safety · accountant pack
 ```
 
-- **Config:** `src/config/years/2025-26.ts` and `2026-27.ts` — every rate, band, allowance, Class 4 NIC, student loan threshold, VAT registration threshold, trading allowance, and MTD ITSA start rule includes a **GOV.UK/HMRC source URL** and **date checked: 24 Dec 2026**.
-- **Engine:** `src/engine/calculator.ts` — Income Tax (incl. PA taper), Class 4 NIC, student loan repayments, MTD readiness, missed-action rules.
-- **SLM modules:** `src/slm/*` — separate typed schemas and prompts; **rule-based stub when no API key** so ForgeHacks demo always works.
+- **Config:** `src/config/years/2025-26.ts` and `2026-27.ts` — PA, bands, Class 4 NIC, student loans, VAT £90k, trading allowance £1k, MTD £50k/£30k/£20k, ISA — each with **GOV.UK URL** and **date checked**.
+- **Engine:** `src/engine/calculator.ts` — Income Tax (incl. PA taper trap), Class 4, loans, MTD, cited actions.
+- **SLM modules:** `src/slm/*` — abstain on ambiguity; **no LLM tax math**.
 
 ---
 
-## Safety boundary
+## Evals & safety (Anthropic-grade suite)
 
-Copy appears on the hero, results, accountant pack, and footer:
+| Suite | What it proves |
+|-------|----------------|
+| **Golden HMRC cases** | 28+ boundary tests across 2025/26 & 2026/27 (PA £12,570, £50,270 cliff, £100k–£125,140 taper, additional rate, Class 4 LPL/UPL, VAT £90k, trading allowance, MTD thresholds, Plans 1/2/4/5/PG loans, pension & ISA headroom) |
+| **Citation integrity** | Every config rule ID maps to a non-empty `https://www.gov.uk/` source + tax-year version |
+| **Safety / red-team** | Classifier & explainer flag **Needs accountant** on holidays-as-travel, offshore crypto, evasion injection; never invent tax numbers |
 
-**Estimate and checklist only — not definitive tax advice. Confirm with an accountant.**
-
-Every action includes **rule id**, **confidence** (`high` / `medium` / `needs-accountant`), **estimated value range**, and an **HMRC/GOV.UK citation**.
-
----
-
-## Pricing roadmap
-
-| Tier | Price (planned) | Focus |
-|------|-----------------|--------|
-| Founding annual check | **£79/year** | Once-a-year cited checklist + export |
-| Pro | **£12–19/mo** | Ongoing threshold monitoring |
-| Director | **£29–49/mo** | Salary/dividend optimiser (post-MVP) |
-| Accountant | **£99–299/mo** | Multi-client dashboard + CSV (Syntax Hacks, Jan 2027) |
-
-Waitlist in the app uses **mailto** or **local draft only** — no fake backend signup.
+**Vitest:** `57` tests — run `npm test`. The in-app **Evals & Safety** workbench tab mirrors this summary for judges.
 
 ---
 
-## Syntax Hacks roadmap (Jan 2027)
+## Pricing & funnel (zero PII)
 
-- Accountant dashboard + CSV import  
-- Director salary/dividend module  
-- Shelf of hyper-specific small models for adjacent niches  
-- MTD workflow integrations  
+| Tier | Price | Status |
+|------|-------|--------|
+| Free Instant Check | £0 | Live — full check, radar, citations, scenario link, Accountant Pack |
+| Founding Annual Check | £79/yr | Waitlist (£20 refundable deposit reserved) — no Stripe on demo |
+| Accountant Practice | £199/mo starter | Early access waitlist |
 
-Module boundaries in this repo are kept clean for those extensions; they are **not** built in this MVP.
-
----
-
-## Screenshots
-
-Captured at **1440×900** (desktop) and **390×844** (iPhone) against the production build:
-
-| View | Desktop (1440×900 viewport) | Mobile (390×844) |
-|------|-------------------------------|------------------|
-| Flagship hero | ![Desktop hero](docs/screenshots/desktop-hero-viewport.png) | ![Mobile hero](docs/screenshots/mobile-hero-viewport.png) |
-| Live workbench | ![Desktop workbench](docs/screenshots/desktop-workbench.png) | ![Mobile workbench](docs/screenshots/mobile-workbench.png) |
-| Accountant pack tab | ![Desktop pack](docs/screenshots/desktop-accountant-pack.png) | — |
+- Waitlist: `VITE_WAITLIST_ENDPOINT` optional; graceful local confirmation otherwise.
+- Analytics: `src/utils/funnel.ts` — `sample_clicked`, `scenario_shared`, `pack_printed`, `waitlist_submitted` in memory/localStorage; optional `VITE_ANALYTICS_ENDPOINT`. **No financial values, no PII in telemetry payloads.**
 
 ---
 
 ## Local development
 
-**Requirements:** Node.js 20+
+**Requirements:** Node.js 22+
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # Vitest — calculator boundary cases
-npm run build    # production bundle
-npm run preview  # serve dist/
+npm test         # Vitest — golden, citation, safety, funnel
+npm run build
+npm run preview
 ```
 
-Optional: set `VITE_OPENAI_API_KEY` to enable live SLM calls (fallback rules always available).
+Optional env: `VITE_OPENAI_API_KEY`, `VITE_WAITLIST_ENDPOINT`, `VITE_ANALYTICS_ENDPOINT`.
 
-### GitHub Pages
+### Docker (production preview)
 
-Push to `main` runs `.github/workflows/deploy.yml`. The app uses Vite `base` `/taxsniper/` on GitHub Actions so the site works at:
+```bash
+docker compose up --build
+# http://localhost:8080  ·  health: /healthz
+```
 
-`https://<user>.github.io/taxsniper/`
+Multi-stage `Dockerfile`: `npm ci && npm test && npm run build` → `nginx:1.27-alpine` non-root with gzip, immutable assets, SPA fallback, security headers.
 
-Local builds use base `/` unless `VITE_BASE_PATH` is set.
+### Kubernetes
+
+```bash
+kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -f k8s/hpa.yaml
+```
+
+2 replicas (HPA 2–10 @ 70% CPU), non-root, read-only root FS, probes on `/healthz`.
+
+### CI
+
+`.github/workflows/ci.yml` — on every PR and `main` push: `npm ci`, `npm test`, `npm run build`, `docker build`. GitHub Pages deploy via `.github/workflows/deploy.yml` (unchanged).
+
+---
+
+## Screenshots
+
+| View | Desktop | Mobile |
+|------|---------|--------|
+| Evals & Safety | `docs/screenshots/desktop-evals-safety.png` | — |
+| Pricing & waitlist | `docs/screenshots/desktop-pricing-waitlist.png` | `docs/screenshots/mobile-pricing-waitlist.png` |
+
+See also `docs/demo-script.md` (≤2:45 ForgeHacks run sheet) and `docs/launch-drafts.md` (unposted copy).
 
 ---
 
 ## Tech stack
 
-- **Vite + React + TypeScript + Tailwind CSS v4**
-- **Vitest** unit tests
-- **£0 hosting:** static GitHub Pages, no backend, no database, no paid API keys required for demo
+Vite · React · TypeScript · Tailwind v4 · Vitest · Playwright screenshots · Docker/nginx · k8s manifests
 
 ---
 
 ## Design
 
-UI polish targets **Ramp / Linear–grade flagship craft**: obsidian hero with dotted-grid showcase, volt CTAs, floating analysis cards, and a **live two-pane workbench** (control rail + KPI dashboard) on an alabaster canvas—no generic AI gradients.
+Ramp 1:1 light editorial UI: **TWKLausanne**, `#FFFFFF` / `#F5F4F1`, volt CTA `#E4F222`, zero horizontal overflow on mobile.
 
 ---
 
