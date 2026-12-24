@@ -42,7 +42,7 @@ Same as UKPersonalFinance post; emphasise **Expense Classifier** abstention on h
 Shipped TaxSniper for ForgeHacks — a deterministic UK tax-efficiency workbench for employment + freelance income.
 
 ✅ GOV.UK-cited 2025/26 & 2026/27 engine  
-✅ 75 HMRC checks + safety red-team suite  
+✅ 85 HMRC checks + safety red-team suite  
 ✅ £0 GitHub Pages demo — no server-side financial data  
 
 Try the live sample (£56k persona): https://yusuf-choudhury.github.io/taxsniper/
