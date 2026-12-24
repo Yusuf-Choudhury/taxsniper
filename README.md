@@ -78,11 +78,11 @@ Module boundaries in this repo are kept clean for those extensions; they are **n
 
 Captured at **1440×900** (desktop) and **390×844** (iPhone) against the production build:
 
-| View | Desktop | Mobile |
-|------|---------|--------|
-| Hero + sample results | ![Desktop hero/results](docs/screenshots/desktop-hero-results.png) | ![Mobile hero/results](docs/screenshots/mobile-hero-results.png) |
-| Actions + citations | ![Desktop actions](docs/screenshots/desktop-actions-citations.png) | ![Mobile actions](docs/screenshots/mobile-actions-citations.png) |
-| Accountant pack | ![Desktop pack](docs/screenshots/desktop-accountant-pack.png) | ![Mobile pack](docs/screenshots/mobile-accountant-pack.png) |
+| View | Desktop (1440×900 viewport) | Mobile (390×844) |
+|------|-------------------------------|------------------|
+| Flagship hero | ![Desktop hero](docs/screenshots/desktop-hero-viewport.png) | ![Mobile hero](docs/screenshots/mobile-hero-viewport.png) |
+| Live workbench | ![Desktop workbench](docs/screenshots/desktop-workbench.png) | — |
+| Accountant pack tab | ![Desktop pack](docs/screenshots/desktop-accountant-pack.png) | — |
 
 ---
 
@@ -120,7 +120,7 @@ Local builds use base `/` unless `VITE_BASE_PATH` is set.
 
 ## Design
 
-UI polish follows **editorial fintech** patterns (inspired by [Ramp](https://ramp.com)): warm off-white surfaces (`#F9F9F7` / `#FFFFFF`), charcoal ink, hairline borders, forest-emerald CTAs with volt accent highlights, bento/ledger cards, and tabular numerals—no gradient “AI product” chrome.
+UI polish targets **Ramp / Linear–grade flagship craft**: obsidian hero with dotted-grid showcase, volt CTAs, floating analysis cards, and a **live two-pane workbench** (control rail + KPI dashboard) on an alabaster canvas—no generic AI gradients.
 
 ---
 

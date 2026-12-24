@@ -1,21 +1,22 @@
 import { useMemo } from 'react'
 import { calculateTaxPosition } from '../engine/calculator'
-import type { TaxPositionInput, TaxPositionResult } from '../engine/types'
+import type { TaxPositionInput } from '../engine/types'
 import { classifyExpenseSync } from '../slm/expenseClassifier'
 import { generateAccountantQuestionsSync } from '../slm/questionGenerator'
 import { explainTaxTopicSync } from '../slm/explainer'
 import type { ExpenseClassifierOutput } from '../slm/schemas'
 
 export interface AnalysisBundle {
-  result: TaxPositionResult
-  classifiedExpenses: Array<ExpenseClassifierOutput & { amount: number; description: string }>
+  result: ReturnType<typeof calculateTaxPosition>
+  classifiedExpenses: Array<
+    ExpenseClassifierOutput & { amount: number; description: string }
+  >
   accountantQuestions: ReturnType<typeof generateAccountantQuestionsSync>
   explainer: ReturnType<typeof explainTaxTopicSync>
 }
 
-export function useTaxAnalysis(input: TaxPositionInput | null): AnalysisBundle | null {
+export function useTaxAnalysis(input: TaxPositionInput): AnalysisBundle {
   return useMemo(() => {
-    if (!input) return null
     const result = calculateTaxPosition(input)
     const classifiedExpenses = input.expenseLines.map((line) => ({
       description: line.description,
