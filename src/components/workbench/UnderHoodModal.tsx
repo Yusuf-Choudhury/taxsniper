@@ -50,6 +50,8 @@ export function UnderHoodModal({ open, onClose }: UnderHoodModalProps) {
           <pre className="mt-4 text-[11px] sm:text-xs font-mono leading-relaxed overflow-x-auto text-muted bg-stone rounded-xl border border-border p-4">
 {`Your inputs (browser-local)
   ↓
+TaxJurisdictionPack registry (UK live · US/CA/AU coming soon)
+  ↓
 Versioned GOV.UK config (2025/26 · 2026/27)
   ↓
 Deterministic rules engine  ← ${HMRC_CHECKS_TOTAL} Vitest checks

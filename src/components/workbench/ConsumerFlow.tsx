@@ -11,11 +11,14 @@ import {
 import { formatGBP } from '../../utils/format'
 import { applyTotalEarned, totalEarned } from '../../utils/totalIncome'
 import { parseBankCsv, SAMPLE_UK_BANK_CSV, expenseRowTag } from '../../utils/bankCsv'
+import { calculateTaxPosition } from '../../engine/calculator'
 import { computePensionWhatIf } from '../../engine/pensionWhatIf'
 import { classifyExpenseSync } from '../../slm/expenseClassifier'
 import { ConsumerHandoffBar } from './ConsumerHandoffBar'
 import { RefineDetailsDrawer } from './RefineDetailsDrawer'
+import { JurisdictionSelector } from './JurisdictionSelector'
 import { PackPanelPrintSource } from './PackPanelPrintSource'
+import { TaxCliffVisualiser } from './TaxCliffVisualiser'
 
 const PERSONA_CHIPS = [
   { id: 'freelancer', label: 'Freelancer £56k' },
@@ -53,6 +56,17 @@ export function ConsumerFlow({
     () => computePensionWhatIf(input, pensionExtra),
     [input, pensionExtra],
   )
+
+  const afterSnipeAni = useMemo(
+    () =>
+      calculateTaxPosition({
+        ...input,
+        pensionContributions: pensionWhatIf.totalPensionAfterApply,
+      }).adjustedNetIncome,
+    [input, pensionWhatIf.totalPensionAfterApply],
+  )
+
+  const currentAni = result.adjustedNetIncome
 
   const classifiedRows = useMemo(() => {
     return input.expenseLines.map((line) => {
@@ -160,6 +174,7 @@ export function ConsumerFlow({
         <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#065F46] bg-[#D1FAE5] inline-flex px-2 py-1 rounded-full border border-emerald-200">
           Parsed locally in browser — zero upload
         </p>
+        <JurisdictionSelector />
       </div>
 
       <RefineDetailsDrawer value={input} onChange={onChange} />
@@ -176,6 +191,7 @@ export function ConsumerFlow({
           <SnipedMetric label="HMRC & loan" value={formatGBP(result.totalEstimatedDeductions)} />
           <SnipedMetric label="Effective rate" value={`${rate}%`} />
         </div>
+        <TaxCliffVisualiser currentAni={currentAni} afterSnipeAni={afterSnipeAni} />
       </div>
 
       <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle px-1">

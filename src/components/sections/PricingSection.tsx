@@ -1,5 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { getJurisdictionPack } from '../../engine/jurisdictions/registry'
+import type { JurisdictionId } from '../../engine/jurisdictions/types'
 import { HMRC_CHECKS_PASSED } from '../../evals/constants'
+import { JURISDICTION_WAITLIST_KEY } from '../workbench/JurisdictionSelector'
 import { DISCLAIMER } from '../../utils/format'
 import { trackFunnelEvent } from '../../utils/funnel'
 import { submitWaitlist, type WaitlistSegment } from '../../utils/waitlist'
@@ -48,6 +51,28 @@ export function PricingSection() {
   const [segment, setSegment] = useState<WaitlistSegment>('sole-trader')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'done' | 'error'>('idle')
   const [mode, setMode] = useState<'endpoint' | 'local' | null>(null)
+  const [jurisdictionHint, setJurisdictionHint] = useState<string | null>(null)
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const raw = sessionStorage.getItem(JURISDICTION_WAITLIST_KEY) as JurisdictionId | null
+      if (!raw || raw === 'uk') {
+        setJurisdictionHint(null)
+        return
+      }
+      const pack = getJurisdictionPack(raw)
+      setJurisdictionHint(
+        `${pack.flag} ${pack.label} (${pack.authority}) pack — join the waitlist to get notified at launch.`,
+      )
+    }
+    syncFromStorage()
+    const onPref = () => {
+      syncFromStorage()
+      document.getElementById('wl-email')?.focus({ preventScroll: true })
+    }
+    window.addEventListener('taxsniper:jurisdiction-waitlist', onPref)
+    return () => window.removeEventListener('taxsniper:jurisdiction-waitlist', onPref)
+  }, [])
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -133,6 +158,11 @@ export function PricingSection() {
             <h3 className="text-sm font-semibold text-ink-secondary">
               Founding waitlist & Accountant Pack email capture
             </h3>
+            {jurisdictionHint ? (
+              <p className="mt-2 text-xs font-medium text-ink-secondary bg-volt/25 border border-volt/50 rounded-lg px-3 py-2 leading-relaxed">
+                {jurisdictionHint}
+              </p>
+            ) : null}
             <p className="mt-2 text-xs text-ink-muted leading-relaxed">
               Reserve £79/yr founding access (£20 refundable deposit when we open) or request
               practice early access. Email + segment only — we never ask for income or tax figures.

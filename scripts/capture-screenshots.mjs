@@ -40,9 +40,16 @@ await desktop.getByRole('button', { name: '£108k 60% Taper', exact: true }).cli
 await desktop.waitForTimeout(300)
 await shot(desktop, 'desktop-hero-viewport.png')
 
+await desktop.getByRole('button', { name: '£108k 60% Trap', exact: true }).click()
 const workbench = desktop.locator('#workbench')
 await workbench.scrollIntoViewIfNeeded()
 await desktop.waitForTimeout(350)
+const pensionSlider = desktop.locator('input[type="range"]').first()
+await pensionSlider.evaluate((el) => {
+  el.value = '12000'
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+})
+await desktop.waitForTimeout(400)
 await shot(desktop, 'desktop-workbench.png')
 
 await desktop.getByRole('button', { name: 'Try 8-row sample', exact: true }).click()

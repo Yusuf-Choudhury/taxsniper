@@ -42,7 +42,7 @@ Consumer 3-step flow · under-the-hood judge panel · accountant pack
 | **Citation integrity** | Every config rule ID maps to a non-empty `https://www.gov.uk/` source + tax-year version |
 | **Safety / red-team** | Classifier & explainer flag **Needs accountant** on holidays-as-travel, offshore crypto, evasion injection; never invent tax numbers |
 
-**Vitest:** `75` tests — run `npm test`. Judges open **Under the hood** on the workbench for the full evals, red-team gallery, and architecture proof.
+**Vitest:** `85` tests — run `npm test`. Judges open **Under the hood** on the workbench for the full evals, red-team gallery, and architecture proof.
 
 ---
 

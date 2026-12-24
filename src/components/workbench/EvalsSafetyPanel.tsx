@@ -5,7 +5,7 @@ import {
   RED_TEAM_EXAMPLES,
   SAFETY_BOUNDARY_RULES,
 } from '../../evals/registry'
-import { ConfidencePill, GovChip } from './shared'
+import { ConfidencePill, GovChip } from './evalsUi'
 
 interface EvalsSafetyPanelProps {
   onInspectRedTeam?: (description: string, amount: number) => void
