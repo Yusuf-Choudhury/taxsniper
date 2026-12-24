@@ -6,9 +6,9 @@ interface TopNavProps {
 }
 
 const links = [
+  { href: '#how-it-works', label: 'How it works' },
   { href: '#workbench', label: 'Workbench' },
-  { href: '#workbench', label: 'Accountant Pack' },
-  { href: '#architecture', label: 'Architecture' },
+  { href: '#compare', label: 'Compare' },
   { href: '#pricing', label: 'Pricing' },
 ]
 

@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+.under-hood-dialog::backdrop {
+  background: rgba(26, 25, 24, 0.55);
+}
+
 @theme {
   --font-sans: 'TWK Lausanne', system-ui, sans-serif;
   --font-display: 'TWK Lausanne', system-ui, sans-serif;
@@ -342,6 +346,10 @@ body {
 
   .no-print {
     display: none !important;
+  }
+
+  #accountant-pack-print.hidden {
+    display: block !important;
   }
 
   .print-surface {

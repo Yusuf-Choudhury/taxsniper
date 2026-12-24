@@ -1,14 +1,5 @@
 import type { Confidence } from '../../engine/types'
 
-export type WorkbenchTab = 'overview' | 'classifier' | 'pack' | 'architecture'
-
-export const TAB_LABELS: Record<WorkbenchTab, string> = {
-  overview: 'Overview & Actions',
-  classifier: 'Expense Classifier',
-  pack: 'Accountant Pack',
-  architecture: 'Architecture',
-}
-
 export function ConfidencePill({ value }: { value: Confidence | string }) {
   const v = String(value)
   const styles =

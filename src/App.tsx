@@ -3,9 +3,12 @@ import { AnnouncementBar } from './components/layout/AnnouncementBar'
 import { TopNav } from './components/layout/TopNav'
 import { SplitHero } from './components/hero/SplitHero'
 import { Workbench } from './components/workbench/Workbench'
-import { FoundingBand } from './components/sections/FoundingBand'
+import { ComparisonSection } from './components/sections/ComparisonSection'
+import { ProductFlowSection } from './components/sections/ProductFlowSection'
+import { FaqSection } from './components/sections/FaqSection'
+import { PricingSection } from './components/sections/PricingSection'
+import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
-import type { WorkbenchTab } from './components/workbench/shared'
 import { cloneInput } from './utils/metrics'
 import type { TaxPositionInput } from './engine/types'
 import { useTaxAnalysis } from './hooks/useTaxAnalysis'
@@ -14,6 +17,7 @@ import {
   applyScenarioPatch,
   readScenarioFromLocationSearch,
 } from './utils/scenarioShare'
+import { trackFunnelEvent } from './utils/funnel'
 
 function resolveInitialState(): { input: TaxPositionInput; personaId: string } {
   const base = cloneInput(sideIncomeFreelancer)
@@ -45,7 +49,7 @@ export default function App() {
   const [initial] = useState(resolveInitialState)
   const [activePersonaId, setActivePersonaId] = useState(initial.personaId)
   const [input, setInput] = useState<TaxPositionInput>(() => initial.input)
-  const [tab, setTab] = useState<WorkbenchTab>('overview')
+  const [underHoodOpen, setUnderHoodOpen] = useState(false)
   const analysis = useTaxAnalysis(input)
 
   const scrollWorkbench = useCallback(() => {
@@ -53,6 +57,7 @@ export default function App() {
   }, [])
 
   const loadSample = useCallback(() => {
+    trackFunnelEvent('sample_clicked')
     setActivePersonaId('freelancer')
     setInput(cloneInput(sideIncomeFreelancer))
     scrollWorkbench()
@@ -64,6 +69,13 @@ export default function App() {
     setActivePersonaId(matched?.id ?? 'custom')
   }, [])
 
+  const selectHeroPersona = useCallback((personaId: string) => {
+    const preset = PERSONA_PRESETS.find((p) => p.id === personaId)
+    if (!preset) return
+    setActivePersonaId(personaId)
+    setInput(cloneInput(preset.input))
+  }, [])
+
   return (
     <div className="min-h-screen overflow-x-hidden max-w-[100vw]">
       <AnnouncementBar onClick={scrollWorkbench} />
@@ -71,20 +83,29 @@ export default function App() {
       <SplitHero
         input={input}
         analysis={analysis}
+        activePersonaId={activePersonaId}
+        onSelectPersona={selectHeroPersona}
         onLoadSample={loadSample}
         onOpenWorkbench={scrollWorkbench}
       />
+      <ProductFlowSection />
+      <ComparisonSection />
       <Workbench
         input={input}
         onChange={handleInputChange}
         analysis={analysis}
         activePersonaId={activePersonaId}
         onPersonaChange={setActivePersonaId}
-        tab={tab}
-        onTabChange={setTab}
+        underHoodOpen={underHoodOpen}
+        onUnderHoodOpen={setUnderHoodOpen}
       />
-      <FoundingBand />
+      <PricingSection />
+      <FaqSection />
       <footer className="bg-stone border-t border-border py-8 text-center text-xs text-muted px-4">
+        <div className="flex items-center justify-center gap-2 mb-3">
+          <TaxSniperMark className="h-6 w-6 shrink-0" />
+          <span className="text-sm font-medium text-ink-secondary tracking-tight">TaxSniper</span>
+        </div>
         <p>{DISCLAIMER}</p>
         <p className="mt-2">{CONTACT_EMAIL}</p>
       </footer>
