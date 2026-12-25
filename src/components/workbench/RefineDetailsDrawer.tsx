@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { StudentLoanPlan, TaxYearConfig } from '../../config'
 import type { TaxPositionInput } from '../../engine/types'
+import { MoneyField } from '../ui/MoneyField'
 
 const loanOptions: { value: StudentLoanPlan; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -10,11 +11,6 @@ const loanOptions: { value: StudentLoanPlan; label: string }[] = [
   { value: 'plan5', label: 'Plan 5' },
   { value: 'postgraduate', label: 'PG Loan' },
 ]
-
-function parseMoney(raw: string): number {
-  const n = Number(raw.replace(/,/g, ''))
-  return Number.isFinite(n) ? Math.max(0, n) : 0
-}
 
 interface RefineDetailsDrawerProps {
   value: TaxPositionInput
@@ -26,11 +22,18 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
   const set = <K extends keyof TaxPositionInput>(key: K, v: TaxPositionInput[K]) =>
     onChange({ ...value, [key]: v })
 
+  const expenseError = useMemo(() => {
+    if (value.allowableExpenses > value.selfEmployedIncome && value.selfEmployedIncome > 0) {
+      return 'Allowable expenses cannot exceed self-employed turnover.'
+    }
+    return undefined
+  }, [value.allowableExpenses, value.selfEmployedIncome])
+
   return (
-    <div className="workbench-card overflow-hidden">
+    <div className="workbench-card overflow-hidden mt-4">
       <button
         type="button"
-        className="w-full flex items-center justify-between px-4 sm:px-5 py-3.5 text-left hover:bg-surface-muted/40 transition-colors"
+        className="w-full flex items-center justify-between px-4 sm:px-5 py-3.5 min-h-[44px] text-left hover:bg-surface-muted/40 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
       >
@@ -47,7 +50,7 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
                   key={id}
                   type="button"
                   data-active={value.taxYearId === id}
-                  className="flex-1"
+                  className="flex-1 min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   onClick={() => set('taxYearId', id)}
                 >
                   {id.replace('-', '/')}
@@ -56,34 +59,35 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
             </div>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <MoneyInput
+            <MoneyField
               label="Employment"
-              amount={value.employmentIncome}
+              value={value.employmentIncome}
               onChange={(n) => set('employmentIncome', n)}
             />
-            <MoneyInput
+            <MoneyField
               label="Self-employed turnover"
-              amount={value.selfEmployedIncome}
+              value={value.selfEmployedIncome}
               onChange={(n) => set('selfEmployedIncome', n)}
             />
-            <MoneyInput
+            <MoneyField
               label="Allowable expenses"
-              amount={value.allowableExpenses}
+              value={value.allowableExpenses}
               onChange={(n) => set('allowableExpenses', n)}
+              error={expenseError}
             />
-            <MoneyInput
+            <MoneyField
               label="Current pension"
-              amount={value.pensionContributions}
+              value={value.pensionContributions}
               onChange={(n) => set('pensionContributions', n)}
             />
-            <MoneyInput
+            <MoneyField
               label="ISA paid"
-              amount={value.isaContributions}
+              value={value.isaContributions}
               onChange={(n) => set('isaContributions', n)}
             />
-            <MoneyInput
+            <MoneyField
               label="Other income"
-              amount={value.otherIncome}
+              value={value.otherIncome}
               onChange={(n) => set('otherIncome', n)}
             />
           </div>
@@ -91,7 +95,7 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
             <label className="block text-xs font-medium text-ink-secondary flex-1">
               Student loan plan
               <select
-                className="field-compact mt-1.5 w-full max-w-xs"
+                className="field-compact mt-1.5 w-full max-w-xs min-h-[44px]"
                 value={value.studentLoanPlan}
                 onChange={(e) => set('studentLoanPlan', e.target.value as StudentLoanPlan)}
               >
@@ -102,7 +106,7 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-2 text-xs font-medium text-ink-secondary pt-2">
+            <label className="flex items-center gap-2 text-xs font-medium text-ink-secondary pt-2 min-h-[44px]">
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-[#E4F222]"
@@ -115,32 +119,5 @@ export function RefineDetailsDrawer({ value, onChange }: RefineDetailsDrawerProp
         </div>
       ) : null}
     </div>
-  )
-}
-
-function MoneyInput({
-  label,
-  amount,
-  onChange,
-}: {
-  label: string
-  amount: number
-  onChange: (n: number) => void
-}) {
-  return (
-    <label className="block min-w-0">
-      <span className="text-[10px] font-medium uppercase tracking-wide text-ink-subtle">
-        {label}
-      </span>
-      <div className="mt-1 flex items-center rounded-md border border-border bg-white overflow-hidden focus-within:ring-2 focus-within:ring-[#E4F222]/40">
-        <span className="pl-2 text-xs font-mono text-ink-muted">£</span>
-        <input
-          className="w-full min-w-0 border-0 py-2 pr-2 text-sm font-mono tabular-nums bg-transparent focus:outline-none"
-          inputMode="decimal"
-          value={amount || ''}
-          onChange={(e) => onChange(parseMoney(e.target.value))}
-        />
-      </div>
-    </label>
   )
 }

@@ -8,6 +8,8 @@ import { ProductFlowSection } from './components/sections/ProductFlowSection'
 import { FaqSection } from './components/sections/FaqSection'
 import { PricingSection } from './components/sections/PricingSection'
 import { TaxSniperMark } from './components/brand/TaxSniperMark'
+import { CopyToastHost } from './components/ui/CopyToast'
+import type { FlowStep } from './components/ui/FlowProgress'
 import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
 import { cloneInput } from './utils/metrics'
 import type { TaxPositionInput } from './engine/types'
@@ -17,18 +19,22 @@ import {
   applyScenarioPatch,
   readScenarioFromLocationSearch,
 } from './utils/scenarioShare'
-import { trackFunnelEvent } from './utils/funnel'
+import { trackEvent } from './utils/analytics'
 
-function resolveInitialState(): { input: TaxPositionInput; personaId: string } {
+function resolveInitialState(): {
+  input: TaxPositionInput
+  personaId: string
+  initialStep: FlowStep
+} {
   const base = cloneInput(sideIncomeFreelancer)
   const patch = readScenarioFromLocationSearch(window.location.search)
   if (!patch) {
-    return { input: base, personaId: 'freelancer' }
+    return { input: base, personaId: 'freelancer', initialStep: 1 }
   }
   const input = applyScenarioPatch(base, patch, { clearExpenseLines: true })
   const personaId =
     PERSONA_PRESETS.find((p) => inputsMatchPersona(input, p.input))?.id ?? 'custom'
-  return { input, personaId }
+  return { input, personaId, initialStep: 2 }
 }
 
 function inputsMatchPersona(a: TaxPositionInput, b: TaxPositionInput): boolean {
@@ -50,6 +56,7 @@ export default function App() {
   const [activePersonaId, setActivePersonaId] = useState(initial.personaId)
   const [input, setInput] = useState<TaxPositionInput>(() => initial.input)
   const [underHoodOpen, setUnderHoodOpen] = useState(false)
+  const [flowStep, setFlowStep] = useState<FlowStep>(initial.initialStep)
   const analysis = useTaxAnalysis(input)
 
   const scrollWorkbench = useCallback(() => {
@@ -57,10 +64,14 @@ export default function App() {
   }, [])
 
   const loadSample = useCallback(() => {
-    trackFunnelEvent('sample_clicked')
+    trackEvent('sample_tried', { preset: 'freelancer' })
     setActivePersonaId('freelancer')
     setInput(cloneInput(sideIncomeFreelancer))
+    setFlowStep(2)
     scrollWorkbench()
+    window.setTimeout(() => {
+      document.getElementById('flow-step-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 280)
   }, [scrollWorkbench])
 
   const handleInputChange = useCallback((next: TaxPositionInput) => {
@@ -78,6 +89,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen overflow-x-hidden max-w-[100vw]">
+      <CopyToastHost />
       <AnnouncementBar onClick={scrollWorkbench} />
       <TopNav onTrySample={loadSample} onCheckPosition={scrollWorkbench} />
       <SplitHero
@@ -98,6 +110,8 @@ export default function App() {
         onPersonaChange={setActivePersonaId}
         underHoodOpen={underHoodOpen}
         onUnderHoodOpen={setUnderHoodOpen}
+        flowStep={flowStep}
+        onFlowStepChange={setFlowStep}
       />
       <PricingSection />
       <FaqSection />
