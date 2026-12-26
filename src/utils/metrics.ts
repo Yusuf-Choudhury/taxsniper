@@ -194,5 +194,6 @@ export function cloneInput(input: TaxPositionInput): TaxPositionInput {
   return {
     ...input,
     expenseLines: input.expenseLines.map((l) => ({ ...l })),
+    ledgerLines: input.ledgerLines?.map((l) => ({ ...l })),
   }
 }

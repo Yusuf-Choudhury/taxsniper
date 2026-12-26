@@ -9,6 +9,9 @@ export type AnalyticsEvent =
   | 'accountant_pilot_clicked'
   | 'deposit_clicked'
   | 'csv_imported'
+  | 'export_xero'
+  | 'export_sa103'
+  | 'export_brief'
 
 const META_ALLOWLIST = new Set([
   'preset',
@@ -24,6 +27,8 @@ const META_ALLOWLIST = new Set([
   'utm_term',
   'referrer_host',
   'ref_present',
+  'platform',
+  'label',
 ])
 
 const BLOCKED_KEY = /email|name|income|tax|profit|amount|salary|pension|£|gbp/i

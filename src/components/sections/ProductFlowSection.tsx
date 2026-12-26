@@ -2,7 +2,7 @@ const steps = [
   {
     n: '01',
     title: 'Enter or load a live UK position',
-    body: 'Salary, freelance turnover, expenses, student loan — or one-click the £56k sample persona.',
+    body: 'Your agent ingests Stripe/Shopify/bank CSVs or loads synthetic UK personas — then runs classify, audit, and prepare autonomously.',
     kind: 'inputs' as const,
   },
   {

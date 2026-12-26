@@ -28,8 +28,10 @@ export function SplitHero({
             Your tax, sniped.
           </h1>
           <p className="mt-4 text-base sm:text-lg text-muted max-w-2xl leading-relaxed">
-            Built for UK salaried + freelance income and sole traders — including high earners
-            hitting the £100k personal allowance trap or the £90k VAT registration cliff.
+            An autonomous UK tax agent for online earners — creators, Shopify &amp; Amazon/TikTok
+            Shop sellers, and freelancers with PAYE. It normalises platform CSVs, classifies against
+            HMRC rules, and prepares your reserve, filings, and accountant pack. Deterministic maths
+            only; nothing leaves your browser.
           </p>
           <div className="mt-7 flex flex-col sm:flex-row flex-wrap gap-3">
             <button
@@ -37,7 +39,7 @@ export function SplitHero({
               className="btn-volt min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               onClick={onLoadSample}
             >
-              Try £56k sample — 10 seconds
+              Try £68k sample — 10 seconds
             </button>
             <button
               type="button"

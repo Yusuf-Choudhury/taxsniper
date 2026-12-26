@@ -1,7 +1,8 @@
 import type { AnalysisBundle } from '../../hooks/useTaxAnalysis'
 import type { TaxPositionInput } from '../../engine/types'
 import { UNDER_THE_HOOD_LABEL } from '../../evals/constants'
-import type { FlowStep } from '../ui/FlowProgress'
+import type { ActionUserState } from '../../engine/actionState'
+import type { AutopilotSettings } from '../../agent/autopilot'
 import { ConsumerFlow } from './ConsumerFlow'
 import { UnderHoodModal } from './UnderHoodModal'
 
@@ -13,8 +14,10 @@ interface WorkbenchProps {
   onPersonaChange: (id: string) => void
   underHoodOpen: boolean
   onUnderHoodOpen: (open: boolean) => void
-  flowStep: FlowStep
-  onFlowStepChange: (step: FlowStep) => void
+  actionState: Record<string, ActionUserState>
+  onActionStateChange: (next: Record<string, ActionUserState>) => void
+  autopilot: AutopilotSettings
+  onAutopilotChange: (next: AutopilotSettings) => void
 }
 
 export function Workbench({
@@ -25,22 +28,25 @@ export function Workbench({
   onPersonaChange,
   underHoodOpen,
   onUnderHoodOpen,
-  flowStep,
-  onFlowStepChange,
+  actionState,
+  onActionStateChange,
+  autopilot,
+  onAutopilotChange,
 }: WorkbenchProps) {
   return (
     <section id="workbench" className="bg-canvas border-t border-border scroll-mt-14">
       <div className="max-w-[1400px] mx-auto px-5 lg:px-8 py-10 lg:py-12">
-        <div className="mb-8 text-center max-w-2xl mx-auto">
+        <div className="mb-8 max-w-2xl mx-auto text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle">
-            Your position
+            Autonomous agent workspace
           </p>
           <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-ink-deep display mt-1">
-            Snipe your tax in three steps
+            Your UK tax agent, always on
           </h2>
           <p className="text-sm text-ink-muted mt-2 leading-relaxed">
-            Enter income once — HMRC math, relief moves, and your accountant pack run under the
-            hood.
+            TaxSniper autonomously normalises platform CSVs, classifies ledger lines, audits GOV.UK
+            thresholds, and prepares filings — for creators, Shopify &amp; Amazon sellers, and
+            freelancers with PAYE income. Deterministic HMRC maths only.
           </p>
         </div>
 
@@ -50,8 +56,10 @@ export function Workbench({
           analysis={analysis}
           activePersonaId={activePersonaId}
           onPersonaChange={onPersonaChange}
-          flowStep={flowStep}
-          onFlowStepChange={onFlowStepChange}
+          actionState={actionState}
+          onActionStateChange={onActionStateChange}
+          autopilot={autopilot}
+          onAutopilotChange={onAutopilotChange}
         />
 
         <div className="mt-10 max-w-3xl mx-auto">
