@@ -2,7 +2,7 @@ const steps = [
   {
     n: '01',
     title: 'Enter or load a live UK position',
-    body: 'Drop Stripe/Shopify/bank CSVs or one-click synthetic UK personas — Creator £68k, Shopify £112k, Freelancer+PAYE £96k.',
+    body: 'Your agent ingests Stripe/Shopify/bank CSVs or loads synthetic UK personas — then runs classify, audit, and prepare autonomously.',
     kind: 'inputs' as const,
   },
   {

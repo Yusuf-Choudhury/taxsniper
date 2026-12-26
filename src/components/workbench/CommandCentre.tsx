@@ -1,6 +1,12 @@
 import { useMemo } from 'react'
 import type { TaxPositionInput, TaxPositionResult } from '../../engine/types'
 import { computeTaxReserve } from '../../engine/taxReserve'
+import type { AutopilotSettings } from '../../agent/autopilot'
+import {
+  defaultAutopilotSettings,
+  payoutReserveAutopilot,
+  vatEarlyWarningActive,
+} from '../../agent/autopilot'
 import { summariseByPlatform } from '../../ledger/aggregate'
 import { rolling12MonthTurnover, vatRollingProgress } from '../../ledger/rollingVat'
 import { buildThresholdRadar } from '../../utils/metrics'
@@ -9,9 +15,10 @@ import { formatGBP } from '../../utils/format'
 interface CommandCentreProps {
   input: TaxPositionInput
   result: TaxPositionResult
+  autopilot?: AutopilotSettings
 }
 
-export function CommandCentre({ input, result }: CommandCentreProps) {
+export function CommandCentre({ input, result, autopilot }: CommandCentreProps) {
   const reserve = useMemo(() => computeTaxReserve(input, result), [input, result])
   const platforms = useMemo(
     () => summariseByPlatform(input.ledgerLines ?? []),
@@ -26,6 +33,18 @@ export function CommandCentre({ input, result }: CommandCentreProps) {
   }, [input.ledgerLines, input.selfEmployedIncome])
 
   const radar = useMemo(() => buildThresholdRadar(input, result), [input, result])
+  const autopilotSettings = autopilot ?? defaultAutopilotSettings()
+  const setAsidePer100 = reserve.setAsideFromNextPayout(100)
+  const vatWarn =
+    vatEarlyWarningActive(autopilotSettings) &&
+    rollingVat.turnover >= 85_000 &&
+    !rollingVat.breached
+
+  const subParts = [
+    `Income Tax ${reserve.incomeTaxReservePct.toFixed(1)}%`,
+    `Class 4 NI ${reserve.class4NicReservePct.toFixed(1)}%`,
+    `Student loan ${reserve.studentLoanReservePct.toFixed(1)}%`,
+  ]
 
   return (
     <div className="workbench-card p-5 sm:p-6 space-y-6 min-w-0" id="command-centre">
@@ -41,8 +60,9 @@ export function CommandCentre({ input, result }: CommandCentreProps) {
       <div className="grid sm:grid-cols-2 gap-4">
         <ReserveStat
           label="Set aside per £100 payout"
-          value={`£${(reserve.combinedReservePct).toFixed(1)}`}
-          sub={`Income Tax ${reserve.incomeTaxReservePct}% · Class 4 ${reserve.class4NicReservePct}% · Loan ${reserve.studentLoanReservePct}%`}
+          value={formatGBP(setAsidePer100)}
+          sub={subParts.join(' · ')}
+          muted={!payoutReserveAutopilot(autopilotSettings)}
         />
         <ReserveStat
           label="Sole trader vs Ltd (est.)"
@@ -82,7 +102,7 @@ export function CommandCentre({ input, result }: CommandCentreProps) {
         <RadarBar
           label={`Rolling 12‑month VAT (${formatGBP(rollingVat.turnover)} / ${formatGBP(rollingVat.threshold)})`}
           pct={rollingVat.pct}
-          urgent={rollingVat.breached}
+          urgent={rollingVat.breached || Boolean(vatWarn)}
         />
         {radar.map((item) => (
           <RadarBar
@@ -101,16 +121,18 @@ function ReserveStat({
   label,
   value,
   sub,
+  muted,
 }: {
   label: string
   value: string
   sub: string
+  muted?: boolean
 }) {
   return (
-    <div className="rounded-xl border border-border bg-canvas px-4 py-3">
+    <div className={`rounded-xl border border-border bg-canvas px-4 py-3 ${muted ? 'opacity-70' : ''}`}>
       <p className="text-[10px] uppercase tracking-wider text-ink-subtle">{label}</p>
       <p className="mt-1 text-xl font-mono font-semibold tabular-nums text-ink">{value}</p>
-      <p className="mt-1 text-[11px] text-ink-muted leading-snug">{sub}</p>
+      <p className="mt-1.5 text-[11px] text-ink-muted leading-relaxed [word-spacing:0.02em]">{sub}</p>
     </div>
   )
 }

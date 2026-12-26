@@ -42,11 +42,7 @@ async function assertNoOverflow(page) {
 async function shot(page, file) {
   await assertNoOverflow(page)
   const filePath = path.join(outDir, file)
-  await page.screenshot({
-    path: filePath,
-    fullPage: false,
-    type: 'png',
-  })
+  await page.screenshot({ path: filePath, fullPage: false, type: 'png' })
   await cp(filePath, path.join(artifacts, file))
 }
 
@@ -55,18 +51,17 @@ await desktop.getByRole('button', { name: /£112k VAT \+ Taper/i }).click()
 await desktop.waitForTimeout(300)
 await shot(desktop, 'desktop-hero-viewport.png')
 
-await desktop.getByRole('button', { name: /Shopify \/ TikTok/i }).click()
-const workbench = desktop.locator('#workbench')
-await workbench.scrollIntoViewIfNeeded()
-await desktop.waitForTimeout(350)
-await desktop.getByRole('button', { name: 'Shopify sample', exact: true }).click()
-await desktop.waitForTimeout(300)
-await desktop.getByRole('button', { name: 'See my result →' }).click()
+await desktop.getByRole('button', { name: /Try £68k sample/i }).first().click()
 await desktop.waitForTimeout(500)
-await shot(desktop, 'desktop-workbench.png')
+await desktop.locator('#workbench').scrollIntoViewIfNeeded()
 await desktop.waitForTimeout(400)
-await desktop.locator('#csv-classifier-inline').scrollIntoViewIfNeeded()
-await shot(desktop, 'desktop-csv-classifier.png')
+await shot(desktop, 'desktop-agent-workspace.png')
+
+await desktop.locator('#ask-tax-agent').scrollIntoViewIfNeeded()
+await shot(desktop, 'desktop-ask-agent.png')
+
+await desktop.locator('#agent-autopilot').scrollIntoViewIfNeeded()
+await shot(desktop, 'desktop-autopilot.png')
 
 await desktop.getByRole('button', { name: /Under the hood:/ }).click()
 await desktop.waitForTimeout(450)
@@ -74,17 +69,16 @@ await shot(desktop, 'desktop-evals-safety.png')
 await desktop.getByRole('button', { name: 'Close', exact: true }).click()
 
 await desktop.goto(`${base}/#pricing`, { waitUntil: 'networkidle' })
-await desktop.waitForTimeout(400)
 await shot(desktop, 'desktop-pricing-waitlist.png')
 
 await mobile.goto(base, { waitUntil: 'networkidle' })
-await mobile.getByRole('button', { name: /Creator £68k/i }).click()
-await mobile.waitForTimeout(300)
-await shot(mobile, 'mobile-hero-viewport.png')
-
-await mobile.getByRole('button', { name: 'Try £68k sample', exact: false }).first().click()
+await mobile.getByRole('button', { name: /Try £68k sample/i }).first().click()
 await mobile.waitForTimeout(600)
-await shot(mobile, 'mobile-workbench.png')
+await mobile.locator('#agent-workspace').scrollIntoViewIfNeeded()
+await shot(mobile, 'mobile-agent-workspace.png')
+
+await mobile.locator('#ask-tax-agent').scrollIntoViewIfNeeded()
+await shot(mobile, 'mobile-ask-agent.png')
 
 await desktopCtx.close()
 await mobileCtx.close()

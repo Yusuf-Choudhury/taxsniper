@@ -62,10 +62,12 @@ async function runFlow(page, label) {
 
   await page.getByRole('button', { name: /Try £68k sample/i }).first().click()
   await page.waitForTimeout(600)
+  await page.locator('#workbench').scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
   await assertNoHorizontalOverflow(page)
   await page.screenshot({ path: path.join(artifacts, `${label}-result.png`), fullPage: false })
 
-  await page.getByRole('button', { name: /Share & hand off/i }).click()
+  await page.locator('#export-handoff').scrollIntoViewIfNeeded()
   await page.waitForTimeout(400)
   await page.getByRole('button', { name: /Copy scenario link/i }).click()
   await page.waitForTimeout(300)

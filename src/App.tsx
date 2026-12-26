@@ -9,9 +9,10 @@ import { FaqSection } from './components/sections/FaqSection'
 import { PricingSection } from './components/sections/PricingSection'
 import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { CopyToastHost } from './components/ui/CopyToast'
-import type { FlowStep } from './components/ui/FlowProgress'
 import { PERSONA_PRESETS, creatorUgcPersona } from './data/personas'
 import type { ActionUserState } from './engine/actionState'
+import { defaultAutopilotSettings } from './agent/autopilot'
+import type { AutopilotSettings } from './agent/autopilot'
 import { cloneInput } from './utils/metrics'
 import type { TaxPositionInput } from './engine/types'
 import { useTaxAnalysis } from './hooks/useTaxAnalysis'
@@ -25,17 +26,16 @@ import { trackEvent } from './utils/analytics'
 function resolveInitialState(): {
   input: TaxPositionInput
   personaId: string
-  initialStep: FlowStep
 } {
   const base = cloneInput(creatorUgcPersona)
   const patch = readScenarioFromLocationSearch(window.location.search)
   if (!patch) {
-    return { input: base, personaId: 'creator-ugc', initialStep: 1 }
+    return { input: base, personaId: 'creator-ugc' }
   }
   const input = applyScenarioPatch(base, patch, { clearExpenseLines: true })
   const personaId =
     PERSONA_PRESETS.find((p) => inputsMatchPersona(input, p.input))?.id ?? 'custom'
-  return { input, personaId, initialStep: 2 }
+  return { input, personaId }
 }
 
 function inputsMatchPersona(a: TaxPositionInput, b: TaxPositionInput): boolean {
@@ -57,8 +57,8 @@ export default function App() {
   const [activePersonaId, setActivePersonaId] = useState(initial.personaId)
   const [input, setInput] = useState<TaxPositionInput>(() => initial.input)
   const [underHoodOpen, setUnderHoodOpen] = useState(false)
-  const [flowStep, setFlowStep] = useState<FlowStep>(initial.initialStep)
   const [actionState, setActionState] = useState<Record<string, ActionUserState>>({})
+  const [autopilot, setAutopilot] = useState<AutopilotSettings>(() => defaultAutopilotSettings())
   const analysis = useTaxAnalysis(input)
 
   const scrollWorkbench = useCallback(() => {
@@ -70,10 +70,9 @@ export default function App() {
     setActivePersonaId('creator-ugc')
     setInput(cloneInput(creatorUgcPersona))
     setActionState({})
-    setFlowStep(2)
     scrollWorkbench()
     window.setTimeout(() => {
-      document.getElementById('flow-step-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      document.getElementById('agent-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 280)
   }, [scrollWorkbench])
 
@@ -113,10 +112,10 @@ export default function App() {
         onPersonaChange={setActivePersonaId}
         underHoodOpen={underHoodOpen}
         onUnderHoodOpen={setUnderHoodOpen}
-        flowStep={flowStep}
-        onFlowStepChange={setFlowStep}
         actionState={actionState}
         onActionStateChange={setActionState}
+        autopilot={autopilot}
+        onAutopilotChange={setAutopilot}
       />
       <PricingSection />
       <FaqSection />
