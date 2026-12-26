@@ -11,9 +11,9 @@ import { HMRC_CHECKS_PASSED } from '../../evals/constants'
 import { formatGBP, formatOpportunityRange } from '../../utils/format'
 
 const HERO_PERSONA_PILLS = [
-  { id: 'freelancer', label: '£56k Side-Income' },
-  { id: 'pa-taper', label: '£108k 60% Taper' },
-  { id: 'vat-edge', label: '£88k VAT Cliff' },
+  { id: 'creator-ugc', label: 'Creator £68k' },
+  { id: 'shopify-tiktok', label: '£112k VAT + Taper' },
+  { id: 'freelancer-paye', label: 'Freelancer + PAYE £96k' },
 ] as const
 
 interface HeroShowcaseProps {

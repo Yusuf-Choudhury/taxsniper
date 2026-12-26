@@ -10,7 +10,8 @@ import { PricingSection } from './components/sections/PricingSection'
 import { TaxSniperMark } from './components/brand/TaxSniperMark'
 import { CopyToastHost } from './components/ui/CopyToast'
 import type { FlowStep } from './components/ui/FlowProgress'
-import { PERSONA_PRESETS, sideIncomeFreelancer } from './data/personas'
+import { PERSONA_PRESETS, creatorUgcPersona } from './data/personas'
+import type { ActionUserState } from './engine/actionState'
 import { cloneInput } from './utils/metrics'
 import type { TaxPositionInput } from './engine/types'
 import { useTaxAnalysis } from './hooks/useTaxAnalysis'
@@ -26,10 +27,10 @@ function resolveInitialState(): {
   personaId: string
   initialStep: FlowStep
 } {
-  const base = cloneInput(sideIncomeFreelancer)
+  const base = cloneInput(creatorUgcPersona)
   const patch = readScenarioFromLocationSearch(window.location.search)
   if (!patch) {
-    return { input: base, personaId: 'freelancer', initialStep: 1 }
+    return { input: base, personaId: 'creator-ugc', initialStep: 1 }
   }
   const input = applyScenarioPatch(base, patch, { clearExpenseLines: true })
   const personaId =
@@ -57,6 +58,7 @@ export default function App() {
   const [input, setInput] = useState<TaxPositionInput>(() => initial.input)
   const [underHoodOpen, setUnderHoodOpen] = useState(false)
   const [flowStep, setFlowStep] = useState<FlowStep>(initial.initialStep)
+  const [actionState, setActionState] = useState<Record<string, ActionUserState>>({})
   const analysis = useTaxAnalysis(input)
 
   const scrollWorkbench = useCallback(() => {
@@ -64,9 +66,10 @@ export default function App() {
   }, [])
 
   const loadSample = useCallback(() => {
-    trackEvent('sample_tried', { preset: 'freelancer' })
-    setActivePersonaId('freelancer')
-    setInput(cloneInput(sideIncomeFreelancer))
+    trackEvent('sample_tried', { preset: 'creator-ugc' })
+    setActivePersonaId('creator-ugc')
+    setInput(cloneInput(creatorUgcPersona))
+    setActionState({})
     setFlowStep(2)
     scrollWorkbench()
     window.setTimeout(() => {
@@ -112,6 +115,8 @@ export default function App() {
         onUnderHoodOpen={setUnderHoodOpen}
         flowStep={flowStep}
         onFlowStepChange={setFlowStep}
+        actionState={actionState}
+        onActionStateChange={setActionState}
       />
       <PricingSection />
       <FaqSection />

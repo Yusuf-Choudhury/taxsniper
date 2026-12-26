@@ -10,7 +10,7 @@ I built TaxSniper for UK people with employment + freelance/sole-trader income w
 
 - All Income Tax, Class 4 NIC, student loan, VAT threshold, and MTD signals are computed in a deterministic TypeScript engine with versioned 2025/26 and 2026/27 GOV.UK config.
 - Small models only classify expenses and explain concepts; they fall back to rules without an API key and abstain on mixed-use/offshore/evasion prompts.
-- 85 HMRC Vitest checks + safety cases, 100% citation integrity on config rules.
+- 155 HMRC Vitest checks + safety cases, 100% citation integrity on config rules.
 - Static site on GitHub Pages (£0): https://yusuf-choudhury.github.io/taxsniper/
 
 Founding tiers are waitlist-only (no checkout). Feedback welcome — especially from accountants on the Accountant Pack export.
@@ -42,7 +42,7 @@ Same as UKPersonalFinance post; emphasise **Expense Classifier** abstention on h
 Shipped TaxSniper for ForgeHacks — a deterministic UK tax-efficiency workbench for employment + freelance income.
 
 ✅ GOV.UK-cited 2025/26 & 2026/27 engine  
-✅ 85 HMRC checks + safety red-team suite  
+✅ 155 HMRC checks + safety red-team suite  
 ✅ £0 GitHub Pages demo — no server-side financial data  
 
 Try the live sample (£56k persona): https://yusuf-choudhury.github.io/taxsniper/

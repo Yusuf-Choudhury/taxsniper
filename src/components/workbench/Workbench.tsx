@@ -2,6 +2,7 @@ import type { AnalysisBundle } from '../../hooks/useTaxAnalysis'
 import type { TaxPositionInput } from '../../engine/types'
 import { UNDER_THE_HOOD_LABEL } from '../../evals/constants'
 import type { FlowStep } from '../ui/FlowProgress'
+import type { ActionUserState } from '../../engine/actionState'
 import { ConsumerFlow } from './ConsumerFlow'
 import { UnderHoodModal } from './UnderHoodModal'
 
@@ -15,6 +16,8 @@ interface WorkbenchProps {
   onUnderHoodOpen: (open: boolean) => void
   flowStep: FlowStep
   onFlowStepChange: (step: FlowStep) => void
+  actionState: Record<string, ActionUserState>
+  onActionStateChange: (next: Record<string, ActionUserState>) => void
 }
 
 export function Workbench({
@@ -27,6 +30,8 @@ export function Workbench({
   onUnderHoodOpen,
   flowStep,
   onFlowStepChange,
+  actionState,
+  onActionStateChange,
 }: WorkbenchProps) {
   return (
     <section id="workbench" className="bg-canvas border-t border-border scroll-mt-14">
@@ -52,6 +57,8 @@ export function Workbench({
           onPersonaChange={onPersonaChange}
           flowStep={flowStep}
           onFlowStepChange={onFlowStepChange}
+          actionState={actionState}
+          onActionStateChange={onActionStateChange}
         />
 
         <div className="mt-10 max-w-3xl mx-auto">

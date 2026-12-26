@@ -42,8 +42,8 @@ export function TopNav({ onTrySample, onCheckPosition }: TopNavProps) {
             className="btn-volt nav-cta text-[11px] sm:text-[13px] !py-2 !px-3 sm:!px-[1.15rem] whitespace-nowrap"
             onClick={onTrySample}
           >
-            <span className="nav-cta-short">£56k sample</span>
-            <span className="nav-cta-long">Try £56k sample</span>
+            <span className="nav-cta-short">£68k sample</span>
+            <span className="nav-cta-long">Try £68k sample</span>
           </button>
         </div>
       </div>

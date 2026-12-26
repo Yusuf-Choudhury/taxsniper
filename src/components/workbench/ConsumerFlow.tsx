@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { AnalysisBundle } from '../../hooks/useTaxAnalysis'
 import type { TaxPositionInput } from '../../engine/types'
 import { PERSONA_PRESETS } from '../../data/personas'
@@ -8,9 +8,15 @@ import {
   estimatedTakeHome,
   flaggedOpportunityRange,
 } from '../../utils/metrics'
-import { formatEstimatedValueRange, formatGBP } from '../../utils/format'
+import { formatGBP } from '../../utils/format'
 import { applyTotalEarned, totalEarned } from '../../utils/totalIncome'
-import { parseBankCsv, SAMPLE_UK_BANK_CSV, expenseRowTag } from '../../utils/bankCsv'
+import { expenseRowTag } from '../../utils/bankCsv'
+import type { ActionUserState } from '../../engine/actionState'
+import { CommandCentre } from './CommandCentre'
+import { AgentActionCards } from './AgentActionCards'
+import { EvidenceVault } from './EvidenceVault'
+import { ExportTools } from './ExportTools'
+import { LedgerIngestPanel } from './LedgerIngestPanel'
 import { calculateTaxPosition } from '../../engine/calculator'
 import { computePensionWhatIf } from '../../engine/pensionWhatIf'
 import { classifyExpenseSync } from '../../slm/expenseClassifier'
@@ -18,18 +24,11 @@ import { trackEvent } from '../../utils/analytics'
 import { useMoneyInput } from '../../hooks/useMoneyInput'
 import { FlowProgress, type FlowStep } from '../ui/FlowProgress'
 import { MoneyField } from '../ui/MoneyField'
-import { GovChip } from './evalsUi'
 import { ConsumerHandoffBar } from './ConsumerHandoffBar'
 import { RefineDetailsDrawer } from './RefineDetailsDrawer'
 import { JurisdictionSelector } from './JurisdictionSelector'
 import { PackPanelPrintSource } from './PackPanelPrintSource'
 import { TaxCliffVisualiser } from './TaxCliffVisualiser'
-
-const PERSONA_CHIPS = [
-  { id: 'freelancer', label: 'Freelancer £56k' },
-  { id: 'pa-taper', label: '£108k 60% Trap' },
-  { id: 'vat-edge', label: 'VAT Edge £88k' },
-] as const
 
 interface ConsumerFlowProps {
   input: TaxPositionInput
@@ -39,6 +38,8 @@ interface ConsumerFlowProps {
   onPersonaChange: (id: string) => void
   flowStep: FlowStep
   onFlowStepChange: (step: FlowStep) => void
+  actionState: Record<string, ActionUserState>
+  onActionStateChange: (next: Record<string, ActionUserState>) => void
 }
 
 export function ConsumerFlow({
@@ -49,6 +50,8 @@ export function ConsumerFlow({
   onPersonaChange,
   flowStep,
   onFlowStepChange,
+  actionState,
+  onActionStateChange,
 }: ConsumerFlowProps) {
   const { result } = analysis
   const takeHome = estimatedTakeHome(input, result)
@@ -60,7 +63,6 @@ export function ConsumerFlow({
   const [expenseOpen, setExpenseOpen] = useState(input.expenseLines.length > 0)
   const [pensionOpen, setPensionOpen] = useState(false)
   const [incomeError, setIncomeError] = useState<string | undefined>()
-  const fileRef = useRef<HTMLInputElement>(null)
 
   const totalIncome = totalEarned(input)
   const incomeMoney = useMoneyInput(totalIncome, (n) => {
@@ -86,8 +88,6 @@ export function ConsumerFlow({
 
   const currentAni = result.adjustedNetIncome
   const headlineKeep = Math.max(keepMax, pensionWhatIf.incomeTaxSaved)
-  const topActions = result.actions.slice(0, 3)
-
   const verdictLine = useMemo(() => {
     if (result.thresholdWarnings.length > 0) {
       const w = result.thresholdWarnings[0]!
@@ -104,23 +104,16 @@ export function ConsumerFlow({
     })
   }, [input.expenseLines])
 
-  const loadCsv = (text: string) => {
-    const { rows } = parseBankCsv(text)
-    if (!rows.length) return
-    trackEvent('csv_imported', { mode: 'browser' })
-    const expenseLines = rows.map((r, i) => ({
-      id: `csv-${Date.now()}-${i}`,
-      description: r.description,
-      amount: r.amount,
-    }))
-    let deductible = 0
-    for (const r of rows) {
-      const c = classifyExpenseSync({ description: r.description, amount: r.amount })
-      const tag = expenseRowTag(r.description, c.allowableLikelihood, c.category)
-      if (tag === 'HIGH CONFIDENCE') deductible += r.amount
-    }
-    onChange({ ...input, expenseLines, allowableExpenses: deductible })
-    setExpenseOpen(true)
+  const abstainLines = useMemo(
+    () => (input.ledgerLines ?? []).filter((l) => l.abstain),
+    [input.ledgerLines],
+  )
+
+  const approveLedgerLine = (id: string) => {
+    const ledgerLines = (input.ledgerLines ?? []).map((l) =>
+      l.id === id ? { ...l, abstain: false, confidenceScore: 88 } : l,
+    )
+    onChange({ ...input, ledgerLines })
   }
 
   const goToResults = () => {
@@ -180,54 +173,29 @@ export function ConsumerFlow({
           </label>
 
           <div className="mt-4 flex flex-wrap gap-2">
-            {PERSONA_CHIPS.map((chip) => (
+            {PERSONA_PRESETS.map((preset) => (
               <button
-                key={chip.id}
+                key={preset.id}
                 type="button"
                 onClick={() => {
-                  const preset = PERSONA_PRESETS.find((p) => p.id === chip.id)
-                  if (!preset) return
-                  onPersonaChange(chip.id)
+                  onPersonaChange(preset.id)
                   onChange(cloneInput(preset.input))
+                  onActionStateChange({})
                   if (preset.input.expenseLines.length) setExpenseOpen(true)
                   setIncomeError(undefined)
                 }}
                 className={`rounded-full border px-3 py-2.5 min-h-[44px] text-[11px] sm:text-[12px] font-semibold transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-                  activePersonaId === chip.id
+                  activePersonaId === preset.id
                     ? 'bg-ink text-white border-ink'
                     : 'bg-surface text-ink-secondary border-border hover:border-border-strong'
                 }`}
               >
-                {chip.label}
+                {preset.chipLabel}
               </button>
             ))}
-            <button
-              type="button"
-              className="rounded-full border border-dashed border-border px-3 py-2.5 min-h-[44px] text-[11px] sm:text-[12px] font-semibold text-ink-secondary hover:border-volt transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              onClick={() => fileRef.current?.click()}
-            >
-              Drop bank CSV
-            </button>
-            <button
-              type="button"
-              className="rounded-full border border-border bg-volt/30 px-3 py-2.5 min-h-[44px] text-[11px] sm:text-[12px] font-semibold text-[#1A1918] hover:bg-volt/50 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              onClick={() => loadCsv(SAMPLE_UK_BANK_CSV)}
-            >
-              Try 8-row sample
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              onChange={(e) => {
-                const f = e.target.files?.[0]
-                if (!f) return
-                const reader = new FileReader()
-                reader.onload = () => loadCsv(String(reader.result ?? ''))
-                reader.readAsText(f)
-              }}
-            />
+          </div>
+          <div className="mt-3">
+            <LedgerIngestPanel input={input} onChange={onChange} />
           </div>
           <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#065F46] bg-[#D1FAE5] inline-flex px-2 py-1 rounded-full border border-emerald-200">
             Parsed locally in browser — zero upload
@@ -260,28 +228,45 @@ export function ConsumerFlow({
             <p className="mt-3 text-sm text-ink-muted leading-relaxed">{verdictLine}</p>
           </div>
 
+          <CommandCentre input={input} result={result} />
+
+          {abstainLines.length > 0 ? (
+            <div className="workbench-card p-5 sm:p-6">
+              <h3 className="text-sm font-semibold text-ink-secondary">Needs review</h3>
+              <ul className="mt-3 space-y-2">
+                {abstainLines.map((line) => (
+                  <li
+                    key={line.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs"
+                  >
+                    <span className="text-ink-secondary">{line.description}</span>
+                    <button
+                      type="button"
+                      className="btn-volt text-[11px] !py-1.5 min-h-[36px]"
+                      onClick={() => approveLedgerLine(line.id)}
+                    >
+                      Approve
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           <div className="workbench-card p-5 sm:p-6">
-            <h3 className="text-sm font-semibold text-ink-secondary">Top 3 moves (est.)</h3>
-            <ul className="mt-4 space-y-3">
-              {topActions.map((action, i) => (
-                <li key={action.id} className="rounded-xl border border-border p-4 bg-canvas">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle">
-                    {i + 1}
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-ink-secondary leading-snug">
-                    {action.title}
-                  </p>
-                  <p className="mt-2 font-mono text-sm tabular-nums text-ink">
-                    {formatEstimatedValueRange(action.estimatedValueMin, action.estimatedValueMax)}
-                  </p>
-                  <GovChip
-                    ruleId={action.ruleId}
-                    title={action.source.title}
-                    url={action.source.url}
-                  />
-                </li>
-              ))}
-            </ul>
+            <h3 className="text-sm font-semibold text-ink-secondary">Agent actions</h3>
+            <p className="mt-1 text-xs text-ink-muted">
+              GOV.UK-cited moves — Approve to recalculate your live liability.
+            </p>
+            <div className="mt-4">
+            <AgentActionCards
+              input={input}
+              actions={result.actions}
+              actionState={actionState}
+              onActionStateChange={onActionStateChange}
+              onInputChange={onChange}
+            />
+            </div>
           </div>
 
           <div className="rounded-2xl border border-ledger-border bg-[#1A1918] text-white p-5 sm:p-7 shadow-card overflow-hidden min-w-0">
@@ -421,6 +406,8 @@ export function ConsumerFlow({
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-subtle px-1">
             Step 3 · Hand off
           </p>
+          <ExportTools input={input} analysis={analysis} />
+          <EvidenceVault input={input} onChange={onChange} />
           <ConsumerHandoffBar input={input} analysis={analysis} />
           <PackPanelPrintSource input={input} analysis={analysis} />
         </div>

@@ -42,7 +42,16 @@ Consumer 3-step flow · under-the-hood judge panel · accountant pack
 | **Citation integrity** | Every config rule ID maps to a non-empty `https://www.gov.uk/` source + tax-year version |
 | **Safety / red-team** | Classifier & explainer flag **Needs accountant** on holidays-as-travel, offshore crypto, evasion injection; never invent tax numbers |
 
-**Vitest:** `85` tests — run `npm test`. Judges open **Under the hood** on the workbench for the full evals, red-team gallery, and architecture proof.
+**Vitest:** `155` tests — run `npm test`. Judges open **Under the hood** on the workbench for the full evals, red-team gallery, and architecture proof.
+
+### TaxSniper v2 agent features
+
+- Multi-platform CSV ingest (Stripe, Shopify, Amazon, eBay, Stan Store, UK bank) with unified ledger normalisation
+- Deterministic SA103 classification, confidence scores, and **Needs review** abstain queue
+- Command centre: tax reserve %, profit-by-platform, rolling £90k VAT radar, £100k taper / MTD progress
+- GOV.UK-cited agent action cards with Approve / Edit / Dismiss recalculation
+- Evidence vault, Xero CSV, SA103 CSV, Monthly Tax Brief, Accountant Pack PDF export
+- Three labelled synthetic UK personas (Creator £68k, Shopify/TikTok £112k, Freelancer+PAYE £96k)
 
 ---
 

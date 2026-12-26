@@ -2,7 +2,7 @@ const steps = [
   {
     n: '01',
     title: 'Enter or load a live UK position',
-    body: 'Salary, freelance turnover, expenses, student loan — or one-click the £56k sample persona.',
+    body: 'Drop Stripe/Shopify/bank CSVs or one-click synthetic UK personas — Creator £68k, Shopify £112k, Freelancer+PAYE £96k.',
     kind: 'inputs' as const,
   },
   {

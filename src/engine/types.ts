@@ -6,6 +6,10 @@ export interface ExpenseLine {
   id: string
   description: string
   amount: number
+  platform?: string
+  evidenceNote?: string
+  userApproved?: boolean
+  sa103Category?: string
 }
 
 export interface TaxPositionInput {
@@ -14,6 +18,8 @@ export interface TaxPositionInput {
   selfEmployedIncome: number
   allowableExpenses: number
   expenseLines: ExpenseLine[]
+  /** Unified ledger from CSV ingestion (client-side only). */
+  ledgerLines?: import('../ledger/types').UnifiedLedgerLine[]
   pensionContributions: number
   isaContributions: number
   studentLoanPlan: StudentLoanPlan

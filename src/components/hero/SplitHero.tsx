@@ -37,7 +37,7 @@ export function SplitHero({
               className="btn-volt min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               onClick={onLoadSample}
             >
-              Try £56k sample — 10 seconds
+              Try £68k sample — 10 seconds
             </button>
             <button
               type="button"
